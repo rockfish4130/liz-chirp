@@ -235,9 +235,9 @@ function next() {
     b.className = 'choice';
     const ph = current.photos[i];
     const img = ph
-      ? `<img class="ph" src="${escapeAttr(ph.thumb)}" alt="" loading="lazy" title="${escapeAttr(ph.credit)}">`
+      ? `<img class="ph" src="${escapeAttr(ph.src)}" alt="${escapeAttr(sp.en + (ph.cap ? ', ' + ph.cap : ''))}" title="© ${escapeAttr(ph.credit)} / Macaulay Library">`
       : '<span class="ph none"></span>';
-    b.innerHTML = `<span class="key">${i + 1}</span>${img}<span class="name">${escapeHtml(sp.en)}</span><span class="sci">${escapeHtml(sp.sci)}</span><span class="listen" aria-hidden="true">▶ listen</span>`;
+    b.innerHTML = `${img}<span class="key">${i + 1}</span><span class="listen" aria-hidden="true">▶ listen</span><span class="label"><span class="name">${escapeHtml(sp.en)}</span>${ph?.cap ? `<span class="cap">${escapeHtml(ph.cap)}</span>` : ''}</span>`;
     b.addEventListener('click', () => (answered ? sampleOf(sp) : answer(sp, b)));
     choices.appendChild(b);
   });
@@ -328,9 +328,13 @@ function answer(sp, btn) {
   current.picked = sp;
   showDetail(current.answer, current.recording, false);
   const credits = current.photos
-    .map((ph, i) => (ph ? `<a href="${escapeAttr(ph.obs)}" target="_blank" rel="noopener">${escapeHtml(current.options[i].en)}</a>: ${escapeHtml(ph.credit)}` : ''))
+    .map((ph, i) =>
+      ph
+        ? `${escapeHtml(current.options[i].en)}${ph.cap ? ` (${escapeHtml(ph.cap)})` : ''}: <a href="${escapeAttr(ph.ml || soundsUrl(current.options[i]).replace(/sounds$/, 'photo-gallery'))}" target="_blank" rel="noopener">© ${escapeHtml(ph.credit || 'photographer')} / Macaulay Library</a>${ph.where ? `, ${escapeHtml(ph.where)}` : ''}${ph.date ? ` ${escapeHtml(ph.date)}` : ''}`
+        : ''
+    )
     .filter(Boolean);
-  $('photoCredits').innerHTML = credits.length ? `<summary>Photo credits (iNaturalist)</summary>${credits.join('<br>')}` : '';
+  $('photoCredits').innerHTML = credits.length ? `<summary>Photo credits (via All About Birds)</summary>${credits.join('<br>')}` : '';
   $('photoCredits').hidden = !credits.length;
   $('reveal').hidden = false;
   $('choices').classList.add('answered');

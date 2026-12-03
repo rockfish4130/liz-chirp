@@ -1,83 +1,77 @@
 #!/usr/bin/env node
-// Picks seasonal photos for each species from iNaturalist (research-grade, adult,
-// US, Creative Commons licensed) and writes data/photos.json.
-// No API key needed. Usage: node scripts/fetch-photos.mjs
+// Collects the captioned photo gallery for each species from the Cornell Lab's
+// All About Birds (photos © the photographers / Macaulay Library) and writes
+// data/photos.json. Images are not copied: the app links to them on All About
+// Birds and credits each photographer.
+// Usage: node scripts/fetch-photos.mjs
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { SEASONS } from '../assets/quiz-core.js';
+import { STATES } from '../assets/quiz-core.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SPECIES_FILE = path.join(ROOT, 'data', 'species.json');
 const OUT_FILE = path.join(ROOT, 'data', 'photos.json');
-const API = 'https://api.inaturalist.org/v1';
-const USER_AGENT = 'LizChirp/1.0 (+https://github.com/rockfish4130/liz-chirp)';
-const PER_SEASON = 4;
-const US_PLACE_ID = 1;
+const BASE = 'https://www.allaboutbirds.org/guide';
+const USER_AGENT = 'Mozilla/5.0 (compatible; LizChirp/1.0; +https://github.com/rockfish4130/liz-chirp)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function get(url) {
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' } });
-    if (res.ok) return res.json();
-    if (res.status === 429 || res.status >= 500) {
-      await sleep(5000 * attempt);
-      continue;
-    }
-    throw new Error(`iNaturalist ${res.status} for ${url}`);
+const PROVINCES = ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador', 'Nova Scotia', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Yukon', 'Northwest Territories', 'Nunavut'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const SEASON_OF_MONTH = { 11: 'winter', 12: 'winter', 1: 'winter', 2: 'winter', 3: 'spring', 4: 'spring', 5: 'spring', 6: 'summer', 7: 'summer', 8: 'summer', 9: 'fall', 10: 'fall' };
+
+export function slugFor(sp) {
+  if (sp.soundsUrl) {
+    const m = sp.soundsUrl.match(/\/guide\/([^/]+)\//);
+    if (m) return m[1];
   }
-  throw new Error(`iNaturalist kept failing for ${url}`);
+  return sp.en.replace(/'/g, '').replace(/ /g, '_');
 }
 
-async function resolveTaxonId(sp) {
-  const byName = await get(`${API}/taxa?q=${encodeURIComponent(sp.sci)}&rank=species&per_page=5`);
-  const exact = byName.results.find((t) => t.name.toLowerCase() === sp.sci.toLowerCase());
-  if (exact) return exact.id;
-  await sleep(1100);
-  // Scientific names drift; fall back to the English name.
-  const byEn = await get(`${API}/taxa?q=${encodeURIComponent(sp.en)}&rank=species&per_page=5`);
-  const hit = byEn.results.find((t) => (t.preferred_common_name || '').toLowerCase() === sp.en.toLowerCase());
-  return hit ? hit.id : null;
+const decode = (s) =>
+  s.replace(/&amp;/g, '&').replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/<[^>]+>/g, '').trim();
+
+/** Which seasons a photo represents, from its caption and the month it was taken. */
+export function seasonsFor(cap, month) {
+  const c = cap.toLowerCase();
+  if (/nonbreeding|winter/.test(c)) return ['winter', 'fall'];
+  if (/\bbreeding\b/.test(c)) return ['spring', 'summer'];
+  if (/immature/.test(c) && !/adult/.test(c)) return ['fall', 'winter'];
+  if (month) {
+    const s = SEASON_OF_MONTH[month];
+    // Most adults look much the same either side of a season boundary.
+    const near = { winter: ['winter', 'fall'], spring: ['spring', 'summer'], summer: ['summer', 'spring'], fall: ['fall', 'winter'] };
+    return near[s];
+  }
+  return ['winter', 'spring', 'summer', 'fall'];
 }
 
-async function seasonPhotos(taxonId, months, adultsOnly) {
-  const params = new URLSearchParams({
-    taxon_id: taxonId,
-    quality_grade: 'research',
-    photos: 'true',
-    photo_license: 'cc-by,cc-by-nc,cc0',
-    place_id: US_PLACE_ID,
-    order_by: 'votes',
-    per_page: '30',
-  });
-  if (months) params.set('month', months.join(','));
-  if (adultsOnly) {
-    params.set('term_id', '1'); // Life Stage
-    params.set('term_value_id', '2'); // Adult
-  }
-  const data = await get(`${API}/observations?${params}`);
+export function parseGallery(html) {
   const out = [];
-  const seenUsers = new Set();
-  for (const o of data.results || []) {
-    const p = (o.photos || []).find((ph) => ['cc-by', 'cc-by-nc', 'cc0'].includes(ph.license_code));
-    if (!p || !p.url) continue;
-    const user = o.user?.login || '';
-    if (seenUsers.has(user)) continue; // variety of photographers
-    seenUsers.add(user);
-    const sex = (o.annotations || []).find((a) => a.controlled_attribute_id === 9);
-    out.push({
-      src: p.url.replace('/square.', '/medium.'),
-      thumb: p.url.replace('/square.', '/small.'),
-      credit: p.attribution,
-      obs: `https://www.inaturalist.org/observations/${o.id}`,
-      date: o.observed_on || '',
-      place: o.place_guess || '',
-      sex: sex ? (sex.controlled_value_id === 11 ? 'male' : sex.controlled_value_id === 10 ? 'female' : '') : '',
-    });
-    if (out.length >= PER_SEASON) break;
+  const blocks = html.split(/<div id="main_/).slice(1);
+  for (const block of blocks) {
+    const id = (block.match(/^(\d+)"/) || [])[1];
+    if (!id || !/data-interchange=/.test(block.slice(0, 600))) continue; // videos etc.
+    const body = block.slice(0, 4000);
+    const cap = decode((body.match(/<h[35][^>]*>([\s\S]*?)<\/h[35]>/) || [])[1] || '');
+    const credit = decode((body.match(/<span>\s*©\s*([\s\S]*?)<\/span>/) || [])[1] || '').replace(/\s*\/\s*Macaulay Library$/, '');
+    const spans = [...body.matchAll(/<span>([\s\S]*?)<\/span>/g)].map((m) => decode(m[1]));
+    const wd = spans.find((s) => /\d{4}$/.test(s) && !s.startsWith('©')) || '';
+    const ml = (body.match(/href="(https:\/\/macaulaylibrary\.org\/(?:photo|asset)\/\d+)/) || [])[1] || '';
+    const dm = wd.match(/^(.*),\s*([A-Z][a-z]+) (\d{1,2}), (\d{4})$/);
+    const where = dm ? dm[1].trim() : wd;
+    const month = dm ? MONTHS.indexOf(dm[2]) + 1 : null;
+    out.push({ id, cap, credit, where, date: dm ? `${dm[2]} ${dm[3]}, ${dm[4]}` : '', month, ml });
   }
   return out;
+}
+
+function usable(p) {
+  return !/habitat|flock|nest|egg|chick|range|map/i.test(p.cap) && !/juvenile/i.test(p.cap);
+}
+function northAmerican(p) {
+  return Object.keys(STATES).some((s) => p.where.includes(s)) || PROVINCES.some((s) => p.where.includes(s)) || !p.where;
 }
 
 async function main() {
@@ -85,38 +79,46 @@ async function main() {
   let previous = { species: {} };
   try {
     previous = JSON.parse(await readFile(OUT_FILE, 'utf8'));
+    if (previous.source !== 'All About Birds') previous = { species: {} };
   } catch {}
-  const out = { generated: new Date().toISOString(), source: 'iNaturalist', species: {} };
-  const seasonKeys = Object.keys(SEASONS).filter((k) => SEASONS[k].months);
+  const out = { generated: new Date().toISOString(), source: 'All About Birds', species: {} };
+  let failures = 0;
+  const targets = config.species.filter((s) => s.active !== false);
 
-  for (const sp of config.species.filter((s) => s.active !== false)) {
+  for (const sp of targets) {
+    const slug = slugFor(sp);
     process.stdout.write(`${sp.en} … `);
     try {
-      const taxonId = await resolveTaxonId(sp);
-      await sleep(1100);
-      if (!taxonId) throw new Error('taxon not found');
-      const entry = { taxonId };
-      for (const season of seasonKeys) {
-        let photos = await seasonPhotos(taxonId, SEASONS[season].months, true);
-        await sleep(1100);
-        if (photos.length < 2) {
-          photos = photos.concat(await seasonPhotos(taxonId, SEASONS[season].months, false)).slice(0, PER_SEASON);
-          await sleep(1100);
-        }
-        entry[season] = photos;
-      }
-      out.species[sp.sci] = entry;
-      console.log(seasonKeys.map((k) => `${k} ${entry[k].length}`).join(', '));
+      const res = await fetch(`${BASE}/${slug}/photo-gallery`, { headers: { 'User-Agent': USER_AGENT, Accept: 'text/html' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const all = parseGallery(await res.text());
+      if (!all.length) throw new Error('no photos found on page');
+      let keep = all.filter((p) => usable(p) && northAmerican(p));
+      if (keep.length < 3) keep = all.filter(usable);
+      if (!keep.length) keep = all;
+      out.species[sp.sci] = {
+        slug,
+        photos: keep.map(({ month, ...p }) => ({ ...p, seasons: seasonsFor(p.cap, month) })),
+      };
+      console.log(`${keep.length} of ${all.length} photos`);
     } catch (err) {
+      failures++;
       console.log(`FAILED: ${err.message}`);
       if (previous.species?.[sp.sci]) out.species[sp.sci] = previous.species[sp.sci];
     }
+    await sleep(800);
+  }
+  if (failures === targets.length) {
+    console.error('Every species failed; leaving photos.json unchanged.');
+    process.exit(1);
   }
   await writeFile(OUT_FILE, JSON.stringify(out) + '\n');
   console.log(`Wrote photos for ${Object.keys(out.species).length} species.`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

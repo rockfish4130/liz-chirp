@@ -218,16 +218,21 @@ export function summary(config, recordings, settings) {
   return { species: eligible.size, recordings: count, poolSize: activeSpecies(config, settings).length };
 }
 
-/** Pick a photo for a species in the given season, falling back to other seasons. */
+export const AAB_PHOTO = (id, size = 720) => `https://www.allaboutbirds.org/guide/assets/photo/${id}-${size}px.jpg`;
+
+/**
+ * Pick a photo for a species, preferring ones that match the season's plumage.
+ * photos.json: { species: { [sci]: { slug, photos: [{ id, cap, credit, where, date, seasons, ml }] } } }
+ */
 export function photoFor(photos, sci, season, rand = Math.random) {
-  const entry = photos?.species?.[sci];
-  if (!entry) return null;
-  const order = season && season !== 'any' && SEASONS[season]?.months
-    ? [season, ...Object.keys(SEASONS).filter((k) => k !== season && SEASONS[k].months)]
-    : shuffle(Object.keys(SEASONS).filter((k) => SEASONS[k].months), rand);
-  for (const k of order) {
-    const list = entry[k] || [];
-    if (list.length) return { ...list[Math.floor(rand() * list.length)], season: k };
-  }
-  return null;
+  const list = photos?.species?.[sci]?.photos || [];
+  if (!list.length) return null;
+  const adults = list.filter((p) => !/immature|juvenile/i.test(p.cap));
+  const pools =
+    season && season !== 'any'
+      ? [adults.filter((p) => p.seasons?.includes(season)), list.filter((p) => p.seasons?.includes(season)), adults, list]
+      : [adults, list];
+  const pool = pools.find((p) => p.length);
+  const p = pool[Math.floor(rand() * pool.length)];
+  return { ...p, src: AAB_PHOTO(p.id, 720) };
 }
