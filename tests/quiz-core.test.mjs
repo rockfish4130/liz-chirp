@@ -24,7 +24,7 @@ test('seed data is consistent', () => {
 });
 
 test('default filters keep winter calls near home only', () => {
-  const s = { ...DEFAULT_SETTINGS };
+  const s = { ...DEFAULT_SETTINGS, region: 'near' };
   assert.equal(recordingMatches({ kind: 'call', month: 1, distKm: 100 }, s), true);
   assert.equal(recordingMatches({ kind: 'call', month: 7, distKm: 100 }, s), false);
   assert.equal(recordingMatches({ kind: 'song', month: 1, distKm: 100 }, s), false);

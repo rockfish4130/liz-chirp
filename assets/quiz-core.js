@@ -6,7 +6,7 @@ export const DEFAULT_SETTINGS = {
   difficulty: 'medium', // easy | medium | hard
   soundType: 'calls', // calls | songs | both
   season: 'winter', // winter | any
-  region: 'near', // near | any
+  region: 'any', // near | any (near home cut too many species; scoring already favours nearby clips)
   nearKm: 1000,
   groups: null, // null = all groups
   choices: 4,

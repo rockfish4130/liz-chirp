@@ -17,7 +17,7 @@ Audio flashcards for bird calls. A clip plays, you pick the species from a short
 | Difficulty | Medium | Easy (random wrong answers), Medium (same family/group), Hard (sound-alike groups, then genus, then family) |
 | Sound type | Calls | Calls, Songs, Both |
 | Season | Winter (Nov–Feb) | Winter, Any time |
-| Recorded | Within ~600 mi of home | Near home, Anywhere in US |
+| Recorded | Anywhere in US (nearby clips are preferred when downloading) | Within ~600 mi of home, Anywhere in US |
 | Answer choices | 4 | 3–6 |
 | Bird groups | All | Any subset |
 | Ask about misses more often | On | |
