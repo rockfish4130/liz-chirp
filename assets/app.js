@@ -379,8 +379,8 @@ function showDetail(sp, rec, play) {
       ${escapeHtml(rec.loc)}${rec.cnt ? ', ' + escapeHtml(rec.cnt) : ''}${rec.date ? ' · ' + escapeHtml(rec.date) : ''}<br>
       <a href="${escapeAttr(rec.url)}" target="_blank" rel="noopener">XC${escapeHtml(String(rec.id))}</a>
       by ${escapeHtml(rec.rec)}${lic ? ` · <a href="${escapeAttr(rec.lic)}" target="_blank" rel="noopener">${lic}</a>` : ''}
-      · <button class="link" id="anotherClip">${isMystery || !play ? 'Hear' : 'Hear another'} ${escapeHtml(sp.en)} clip</button>`;
-    $('anotherClip').addEventListener('click', () => sampleOf(sp, true));
+      ${clipsFor(sp).length > 1 ? `· <button class="link" id="anotherClip">Hear a different ${escapeHtml(sp.en)} clip</button>` : ''}`;
+    $('anotherClip')?.addEventListener('click', () => sampleOf(sp, true));
   }
   if (rec && play) {
     audio.src = rec.file;
@@ -389,15 +389,23 @@ function showDetail(sp, rec, play) {
   }
 }
 
-/** After answering, tapping a bird shows its details and plays one of its clips. */
+/**
+ * After answering, tapping a bird shows its details and plays its clip.
+ * Each bird gets one clip per flashcard (the mystery bird keeps the quiz clip), so
+ * repeated taps are consistent. `fresh` (the "hear another" link) plays a different one.
+ */
 function sampleOf(sp, fresh = false) {
+  current.clips ||= { [current.answer.sci]: current.recording };
   const pool = clipsFor(sp);
-  let rec = null;
-  if (pool.length) {
-    const viewing = current.viewing?.sp.sci === sp.sci ? current.viewing.rec : null;
-    const others = pool.filter((r) => r.id !== viewing?.id);
-    if (!fresh && sp.sci === current.answer.sci && !viewing) rec = current.recording;
-    else rec = (others.length ? others : pool)[Math.floor(Math.random() * (others.length || pool.length))];
+  let rec = current.clips[sp.sci] || null;
+  if (!rec && pool.length) {
+    rec = pool[Math.floor(Math.random() * pool.length)];
+    current.clips[sp.sci] = rec;
+  }
+  if (fresh && pool.length > 1) {
+    const shown = current.viewing?.sp.sci === sp.sci ? current.viewing.rec : rec;
+    const others = pool.filter((r) => r.id !== shown?.id);
+    rec = others[Math.floor(Math.random() * others.length)];
   }
   showDetail(sp, rec, true);
 }
@@ -441,10 +449,10 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     if (answered) play();
     else togglePlay();
-  } else if (/^[1-6]$/.test(e.key) && current && !answered) {
+  } else if (/^[1-6]$/.test(e.key) && current) {
     const i = Number(e.key) - 1;
     const btn = document.querySelectorAll('.choice')[i];
-    if (btn) answer(current.options[i], btn);
+    if (btn) answered ? sampleOf(current.options[i]) : answer(current.options[i], btn);
   } else if (e.key === 'Enter' && answered) {
     e.preventDefault();
     next();
