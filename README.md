@@ -17,7 +17,7 @@ Audio flashcards for bird calls. A clip plays, you pick the species from a short
 | Difficulty | Medium | Easy (random wrong answers), Medium (same family/group), Hard (sound-alike groups, then genus, then family) |
 | Sound type | Calls | Calls, Songs, Both |
 | Season recorded | Winter (Nov–Feb) | Winter, Spring migration (Mar–May), Summer (Jun–Aug), Fall migration (Sep–Oct), Any time |
-| Region recorded | Southern US (US Census South) | Texas only, Southern US, Southeast, Southwest, Midwest, Northeast, West, Anywhere in US |
+| Region recorded | Southern US | Texas only, Southern US (Census South + NM, AZ), Southeast, Southwest, Midwest, Northeast, West, Anywhere in US |
 | Answer choices | 4 | 3–6 |
 | Bird groups | All | Any subset |
 | Ask about misses more often | On | |
@@ -25,6 +25,8 @@ Audio flashcards for bird calls. A clip plays, you pick the species from a short
 | Spectrogram after answering | On | |
 
 After each answer the app shows a short description of the bird's call (or song), and of the bird you picked if you got it wrong, paraphrased from the Cornell Lab's All About Birds with a link back. Descriptions are editable on the admin page.
+
+Each answer button shows an iNaturalist photo of that bird from the selected season (adult, US, research-grade, Creative Commons; credits under each answer). After answering, tap any bird to hear one of its clips.
 
 Progress is stored per browser. Keys: Space plays/replays, 1–6 answers, Enter goes to the next bird.
 

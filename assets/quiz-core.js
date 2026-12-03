@@ -14,10 +14,10 @@ const MIDWEST = ['OH', 'IN', 'IL', 'MI', 'WI', 'MN', 'IA', 'MO', 'ND', 'SD', 'NE
 const NORTHEAST = ['ME', 'NH', 'VT', 'MA', 'RI', 'CT', 'NY', 'NJ', 'PA'];
 const WEST = ['MT', 'ID', 'WY', 'CO', 'UT', 'NV', 'CA', 'OR', 'WA', 'AK', 'HI', 'NM', 'AZ'];
 
-// Southern US follows the US Census "South" region.
+// Southern US = US Census "South" plus New Mexico and Arizona.
 export const REGIONS = {
   texas: { label: 'Texas only', states: ['TX'] },
-  south: { label: 'Southern US', states: [...SOUTHEAST, 'TX', 'OK'] },
+  south: { label: 'Southern US', states: [...SOUTHEAST, ...SOUTHWEST] },
   southeast: { label: 'Southeast', states: SOUTHEAST },
   southwest: { label: 'Southwest (TX, OK, NM, AZ)', states: SOUTHWEST },
   midwest: { label: 'Midwest', states: MIDWEST },
@@ -216,4 +216,18 @@ export function summary(config, recordings, settings) {
   let count = 0;
   for (const v of eligible.values()) count += v.length;
   return { species: eligible.size, recordings: count, poolSize: activeSpecies(config, settings).length };
+}
+
+/** Pick a photo for a species in the given season, falling back to other seasons. */
+export function photoFor(photos, sci, season, rand = Math.random) {
+  const entry = photos?.species?.[sci];
+  if (!entry) return null;
+  const order = season && season !== 'any' && SEASONS[season]?.months
+    ? [season, ...Object.keys(SEASONS).filter((k) => k !== season && SEASONS[k].months)]
+    : shuffle(Object.keys(SEASONS).filter((k) => SEASONS[k].months), rand);
+  for (const k of order) {
+    const list = entry[k] || [];
+    if (list.length) return { ...list[Math.floor(rand() * list.length)], season: k };
+  }
+  return null;
 }

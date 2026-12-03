@@ -38,14 +38,18 @@ jobs:
           if [ "$EVENT" = "schedule" ]; then run=true; fi
           if [ "$EVENT" = "workflow_dispatch" ] && [ "$REFETCH" = "true" ]; then run=true; fi
           if [ "$EVENT" = "push" ] && git diff --name-only HEAD^ HEAD 2>/dev/null | grep -qE '^(data/species.json|scripts/fetch-recordings.mjs)$'; then run=true; fi
+          photos=$run
+          if [ "$EVENT" = "push" ] && git diff --name-only HEAD^ HEAD 2>/dev/null | grep -qE '^scripts/fetch-photos.mjs$'; then photos=true; fi
+          if [ ! -f data/photos.json ]; then photos=true; fi
           if [ "$run" = "true" ] && [ "$HAS_KEY" != "true" ]; then
             echo "::warning::XC_API_KEY secret is not set, skipping the recording download."
             run=false
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "photos=$photos" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v4
-        if: steps.decide.outputs.run == 'true'
+        if: steps.decide.outputs.run == 'true' || steps.decide.outputs.photos == 'true'
         with:
           node-version: 20
 
@@ -55,17 +59,23 @@ jobs:
           XC_API_KEY: ${{ secrets.XC_API_KEY }}
         run: node scripts/fetch-recordings.mjs
 
-      - name: Commit recordings.json
-        if: steps.decide.outputs.run == 'true'
+      - name: Download seasonal photos from iNaturalist
+        if: steps.decide.outputs.photos == 'true'
+        continue-on-error: true
+        run: node scripts/fetch-photos.mjs
+
+      - name: Commit data
+        if: steps.decide.outputs.run == 'true' || steps.decide.outputs.photos == 'true'
         run: |
-          if git diff --quiet -- data/recordings.json; then
+          git add -N data/photos.json 2>/dev/null || true
+          if git diff --quiet -- data/recordings.json data/photos.json; then
             echo "No changes."
             exit 0
           fi
           git config user.name "liz-chirp-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/recordings.json
-          git commit -m "Refresh recordings from xeno-canto"
+          git add data/recordings.json data/photos.json 2>/dev/null || git add data/recordings.json
+          git commit -m "Refresh recordings and photos"
           git pull --rebase origin main
           git push origin HEAD:main
 

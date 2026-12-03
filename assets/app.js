@@ -5,6 +5,8 @@ import {
   normaliseSettings,
   speciesGroups,
   nextQuestion,
+  eligibleRecordings,
+  photoFor,
   summary,
 } from './quiz-core.js';
 
@@ -33,6 +35,7 @@ const DIFFICULTY_HELP = {
 
 let config = null;
 let recordings = [];
+let photos = null;
 let settings = normaliseSettings(store.get('lc.settings', {}));
 let stats = store.get('lc.stats', {});
 const session = { answered: 0, correct: 0 };
@@ -47,6 +50,10 @@ async function load() {
   const [cfgRes, recRes] = await Promise.all([fetch(`data/species.json${bust}`), fetch(`data/recordings.json${bust}`)]);
   config = await cfgRes.json();
   const recData = recRes.ok ? await recRes.json() : { recordings: [] };
+  try {
+    const ph = await fetch(`data/photos.json${bust}`);
+    if (ph.ok) photos = await ph.json();
+  } catch {}
   recordings = recData.recordings || [];
   $('regionLabel').textContent = `${config.region?.name || 'Home'} · bird call flashcards`;
   buildGroupList();
@@ -204,6 +211,7 @@ $('resetStats').addEventListener('click', () => {
 
 function next() {
   answered = false;
+  $('choices').classList.remove('answered');
   audio.pause();
   $('reveal').hidden = true;
   $('sono').hidden = true;
@@ -221,11 +229,16 @@ function next() {
   $('empty').hidden = true;
   document.querySelector('.player').classList.remove('disabled');
 
+  current.photos = current.options.map((sp) => photoFor(photos, sp.sci, settings.season));
   current.options.forEach((sp, i) => {
     const b = document.createElement('button');
     b.className = 'choice';
-    b.innerHTML = `<span class="key">${i + 1}</span><span class="name">${escapeHtml(sp.en)}</span><span class="sci">${escapeHtml(sp.sci)}</span>`;
-    b.addEventListener('click', () => answer(sp, b));
+    const ph = current.photos[i];
+    const img = ph
+      ? `<img class="ph" src="${escapeAttr(ph.thumb)}" alt="" loading="lazy" title="${escapeAttr(ph.credit)}">`
+      : '<span class="ph none"></span>';
+    b.innerHTML = `<span class="key">${i + 1}</span>${img}<span class="name">${escapeHtml(sp.en)}</span><span class="sci">${escapeHtml(sp.sci)}</span><span class="listen" aria-hidden="true">▶ listen</span>`;
+    b.addEventListener('click', () => (answered ? sampleOf(sp, b) : answer(sp, b)));
     choices.appendChild(b);
   });
 
@@ -304,7 +317,7 @@ function answer(sp, btn) {
 
   document.querySelectorAll('.choice').forEach((b, i) => {
     const opt = current.options[i];
-    b.disabled = true;
+    b.classList.add('done');
     if (opt.sci === current.answer.sci) b.classList.add('right');
     else if (b === btn) b.classList.add('wrong');
   });
@@ -324,8 +337,33 @@ function answer(sp, btn) {
     ${escapeHtml(r.loc)}${r.cnt ? ', ' + escapeHtml(r.cnt) : ''}${r.date ? ' · ' + escapeHtml(r.date) : ''}<br>
     <a href="${escapeAttr(r.url)}" target="_blank" rel="noopener">XC${escapeHtml(String(r.id))}</a>
     by ${escapeHtml(r.rec)}${lic ? ` · <a href="${escapeAttr(r.lic)}" target="_blank" rel="noopener">${lic}</a>` : ''}`;
+  const credits = current.photos
+    .map((ph, i) => (ph ? `<a href="${escapeAttr(ph.obs)}" target="_blank" rel="noopener">${escapeHtml(current.options[i].en)}</a>: ${escapeHtml(ph.credit)}` : ''))
+    .filter(Boolean);
+  $('photoCredits').innerHTML = credits.length ? `<summary>Photo credits (iNaturalist)</summary>${credits.join('<br>')}` : '';
+  $('photoCredits').hidden = !credits.length;
   $('reveal').hidden = false;
+  $('choices').classList.add('answered');
   $('nextBtn').focus({ preventScroll: true });
+}
+
+/** After answering, tapping a bird plays one of its clips so you can compare. */
+function sampleOf(sp, btn) {
+  const pool = eligibleRecordings(config, recordings, settings).get(sp.sci) || recordings.filter((r) => r.sci === sp.sci && (settings.soundType !== 'calls' || r.kind !== 'song'));
+  if (!pool.length) {
+    btn.querySelector('.listen').textContent = 'no clip';
+    return;
+  }
+  const r = pool[Math.floor(Math.random() * pool.length)];
+  document.querySelectorAll('.choice').forEach((b) => b.classList.remove('sampling'));
+  btn.classList.add('sampling');
+  audio.src = r.file;
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+}
+
+function idUrl(sp) {
+  return soundsUrl(sp).replace(/\/sounds$/, '/id');
 }
 
 function soundsUrl(sp) {
@@ -341,7 +379,7 @@ function describe(sp, kind, role) {
     ? escapeHtml(text)
     : '<span class="src">No description yet.</span>';
   return `<div class="d ${role}"><b>${escapeHtml(title)}</b>${body}
-    <div class="src">Source: <a href="${escapeAttr(soundsUrl(sp))}" target="_blank" rel="noopener">All About Birds, Cornell Lab</a></div></div>`;
+    <div class="src">Source: <a href="${escapeAttr(soundsUrl(sp))}" target="_blank" rel="noopener">All About Birds, Cornell Lab</a> · <a href="${escapeAttr(idUrl(sp))}" target="_blank" rel="noopener">plumage photos</a></div></div>`;
 }
 
 function licenseLabel(url) {
