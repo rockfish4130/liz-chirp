@@ -1,0 +1,7 @@
+{
+  "default": "central-texas",
+  "decks": [
+    { "id": "central-texas", "name": "Central Texas" },
+    { "id": "puerto-rico", "name": "Puerto Rico" }
+  ]
+}

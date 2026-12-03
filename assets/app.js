@@ -1,6 +1,7 @@
 import {
-  DEFAULT_SETTINGS,
   REGIONS,
+  deckDefaults,
+  deckRegions,
   SEASONS,
   normaliseSettings,
   speciesGroups,
@@ -36,7 +37,9 @@ const DIFFICULTY_HELP = {
 let config = null;
 let recordings = [];
 let photos = null;
-let settings = normaliseSettings(store.get('lc.settings', {}));
+let decks = { default: 'central-texas', decks: [{ id: 'central-texas', name: 'Central Texas' }] };
+let deckId = null;
+let settings = null;
 let stats = store.get('lc.stats', {});
 const session = { answered: 0, correct: 0 };
 const history = { recentSpecies: [], recentRecordings: [] };
@@ -45,17 +48,42 @@ let answered = false;
 
 const audio = $('audio');
 
+const settingsKey = () => `lc.settings.${deckId}`;
+
+/** Deck comes from ?deck=, then the last deck used, then the default. */
+function chooseDeck() {
+  const ids = decks.decks.map((d) => d.id);
+  const fromUrl = new URLSearchParams(location.search).get('deck');
+  if (ids.includes(fromUrl)) return fromUrl;
+  const last = store.get('lc.deck', null);
+  return ids.includes(last) ? last : decks.default;
+}
+
 async function load() {
   const bust = `?v=${Date.now()}`;
-  const [cfgRes, recRes] = await Promise.all([fetch(`data/species.json${bust}`), fetch(`data/recordings.json${bust}`)]);
+  try {
+    const d = await fetch(`data/decks.json${bust}`);
+    if (d.ok) decks = await d.json();
+  } catch {}
+  deckId = chooseDeck();
+  store.set('lc.deck', deckId);
+  const dir = `data/decks/${deckId}`;
+  const [cfgRes, recRes] = await Promise.all([fetch(`${dir}/species.json${bust}`), fetch(`${dir}/recordings.json${bust}`)]);
   config = await cfgRes.json();
   const recData = recRes.ok ? await recRes.json() : { recordings: [] };
   try {
-    const ph = await fetch(`data/photos.json${bust}`);
+    const ph = await fetch(`${dir}/photos.json${bust}`);
     if (ph.ok) photos = await ph.json();
   } catch {}
   recordings = recData.recordings || [];
-  $('regionLabel').textContent = `${config.region?.name || 'Home'} · bird call flashcards`;
+  // Settings are per deck. Central Texas inherits the pre-deck 'lc.settings'.
+  const saved = store.get(settingsKey(), null) ?? (deckId === 'central-texas' ? store.get('lc.settings', {}) : {});
+  settings = normaliseSettings(saved, config);
+  const deckName = decks.decks.find((d) => d.id === deckId)?.name || config.region?.name || 'Home';
+  $('regionLabel').textContent = `${deckName} · bird call flashcards`;
+  document.title = deckId === decks.default ? 'Liz Chirp' : `Liz Chirp · ${deckName}`;
+  buildDeckPicker();
+  buildRegionSelect();
   buildGroupList();
   syncSettingsUI();
   next();
@@ -64,7 +92,7 @@ async function load() {
 /* ---------- Settings UI ---------- */
 
 function saveSettings() {
-  store.set('lc.settings', settings);
+  store.set(settingsKey(), settings);
   syncSettingsUI();
 }
 
@@ -106,20 +134,42 @@ function buildGroupList() {
     label.innerHTML = `<input type="checkbox" value="${escapeAttr(g)}"> <span>${escapeHtml(g)}</span>`;
     wrap.appendChild(label);
   }
-  wrap.addEventListener('change', () => {
-    const all = [...wrap.querySelectorAll('input')];
-    const on = all.filter((i) => i.checked).map((i) => i.value);
-    settings.groups = on.length === all.length ? null : on;
-    saveSettings();
-    next();
-  });
+}
+
+$('groupList').addEventListener('change', () => {
+  const all = [...$('groupList').querySelectorAll('input')];
+  const on = all.filter((i) => i.checked).map((i) => i.value);
+  settings.groups = on.length === all.length ? null : on;
+  saveSettings();
+  next();
+});
+
+function buildDeckPicker() {
+  const field = $('deckField');
+  field.hidden = decks.decks.length < 2;
+  $('deckSelect').innerHTML = decks.decks
+    .map((d) => `<option value="${escapeAttr(d.id)}">${escapeHtml(d.name)}</option>`)
+    .join('');
+  $('deckSelect').value = deckId;
+}
+
+$('deckSelect').addEventListener('change', (e) => {
+  store.set('lc.deck', e.target.value);
+  const url = new URL(location.href);
+  if (e.target.value === decks.default) url.searchParams.delete('deck');
+  else url.searchParams.set('deck', e.target.value);
+  location.href = url.toString();
+});
+
+function buildRegionSelect() {
+  const def = deckDefaults(config).region;
+  $('regionSelect').innerHTML = deckRegions(config)
+    .map((k) => `<option value="${k}">${REGIONS[k].label}${k === def ? ' (default)' : ''}</option>`)
+    .join('');
 }
 
 $('seasonSeg').innerHTML = Object.entries(SEASONS)
   .map(([k, v]) => `<button data-value="${k}">${v.label.replace(/ \(.*\)/, '')}</button>`)
-  .join('');
-$('regionSelect').innerHTML = Object.entries(REGIONS)
-  .map(([k, v]) => `<option value="${k}">${v.label}${k === DEFAULT_SETTINGS.region ? ' (default)' : ''}</option>`)
   .join('');
 $('regionSelect').addEventListener('change', (e) => {
   settings.region = e.target.value;
@@ -147,7 +197,7 @@ document.querySelectorAll('[data-toggle]').forEach((el) => {
 });
 
 $('resetSettings').addEventListener('click', () => {
-  settings = normaliseSettings({});
+  settings = normaliseSettings({}, config);
   saveSettings();
   next();
 });
@@ -411,6 +461,7 @@ function sampleOf(sp, fresh = false) {
 }
 
 function photoCredit(ph) {
+  if (ph.via) return `© ${ph.credit || 'photographer'} / Macaulay Library, via ${ph.via}`;
   if (ph.id) return `© ${ph.credit || 'photographer'} / Macaulay Library, via All About Birds`;
   return `${ph.credit} (iNaturalist)`;
 }
@@ -425,11 +476,17 @@ function soundsUrl(sp) {
 
 function describe(sp, kind, role, badge = '') {
   const useSong = kind === 'song';
-  const text = useSong ? sp.songDesc || sp.callDesc : sp.callDesc;
-  const what = useSong && sp.songDesc ? 'song' : 'call';
+  const text = useSong ? sp.songDesc || sp.callDesc : sp.callDesc || sp.songDesc;
+  const what = (useSong && sp.songDesc) || (!useSong && !sp.callDesc && sp.songDesc) ? 'song' : 'call';
   const body = text ? escapeHtml(text) : '<span class="src">No description yet.</span>';
+  const src = soundsUrl(sp);
+  const links = /allaboutbirds\.org/.test(src)
+    ? `<a href="${escapeAttr(src)}" target="_blank" rel="noopener">All About Birds, Cornell Lab</a> · <a href="${escapeAttr(idUrl(sp))}" target="_blank" rel="noopener">plumage photos</a>`
+    : /ebird\.org/.test(src)
+      ? `<a href="${escapeAttr(src)}" target="_blank" rel="noopener">eBird, Cornell Lab</a> (description and photos)`
+      : `<a href="${escapeAttr(src)}" target="_blank" rel="noopener">source</a>`;
   return `<div class="d ${role}"><b>${escapeHtml(sp.en)} · ${what} ${badge}</b>${body}
-    <div class="src">Source: <a href="${escapeAttr(soundsUrl(sp))}" target="_blank" rel="noopener">All About Birds, Cornell Lab</a> · <a href="${escapeAttr(idUrl(sp))}" target="_blank" rel="noopener">plumage photos</a></div></div>`;
+    <div class="src">Source: ${links}</div></div>`;
 }
 
 function licenseLabel(url) {

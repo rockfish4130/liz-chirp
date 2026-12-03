@@ -3,7 +3,9 @@
 // All About Birds (photos © the photographers / Macaulay Library) and writes
 // data/photos.json. Images are not copied: the app links to them on All About
 // Birds and credits each photographer.
-// Usage: node scripts/fetch-photos.mjs
+// Species without an All About Birds page keep whatever photos they already have
+// (e.g. ones collected from eBird by hand; see docs/OPERATIONS.md).
+// Usage: node scripts/fetch-photos.mjs [--deck <id>]   (no --deck: every deck)
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -11,8 +13,6 @@ import path from 'node:path';
 import { STATES } from '../assets/quiz-core.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SPECIES_FILE = path.join(ROOT, 'data', 'species.json');
-const OUT_FILE = path.join(ROOT, 'data', 'photos.json');
 const BASE = 'https://www.allaboutbirds.org/guide';
 const USER_AGENT = 'Mozilla/5.0 (compatible; LizChirp/1.0; +https://github.com/rockfish4130/liz-chirp)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -75,13 +75,28 @@ function northAmerican(p) {
 }
 
 async function main() {
+  const argv = process.argv.slice(2);
+  const i = argv.indexOf('--deck');
+  const index = JSON.parse(await readFile(path.join(ROOT, 'data', 'decks.json'), 'utf8'));
+  const ids = i >= 0 ? [argv[i + 1]] : index.decks.map((d) => d.id);
+  let anyOk = false;
+  for (const id of ids) {
+    console.log(`\n=== Deck: ${id} ===`);
+    if (await runDeck(id)) anyOk = true;
+  }
+  if (!anyOk) process.exit(1);
+}
+
+async function runDeck(deckId) {
+  const dir = path.join(ROOT, 'data', 'decks', deckId);
+  const SPECIES_FILE = path.join(dir, 'species.json');
+  const OUT_FILE = path.join(dir, 'photos.json');
   const config = JSON.parse(await readFile(SPECIES_FILE, 'utf8'));
   let previous = { species: {} };
   try {
     previous = JSON.parse(await readFile(OUT_FILE, 'utf8'));
-    if (previous.source !== 'All About Birds') previous = { species: {} };
   } catch {}
-  const out = { generated: new Date().toISOString(), source: 'All About Birds', species: {} };
+  const out = { generated: new Date().toISOString(), source: previous.source || 'All About Birds', species: {} };
   let failures = 0;
   const targets = config.species.filter((s) => s.active !== false);
 
@@ -104,16 +119,17 @@ async function main() {
     } catch (err) {
       failures++;
       console.log(`FAILED: ${err.message}`);
-      if (previous.species?.[sp.sci]) out.species[sp.sci] = previous.species[sp.sci];
+      if (previous.species?.[sp.sci]?.photos) out.species[sp.sci] = previous.species[sp.sci];
     }
     await sleep(800);
   }
   if (failures === targets.length) {
     console.error('Every species failed; leaving photos.json unchanged.');
-    process.exit(1);
+    return false;
   }
   await writeFile(OUT_FILE, JSON.stringify(out) + '\n');
   console.log(`Wrote photos for ${Object.keys(out.species).length} species.`);
+  return true;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

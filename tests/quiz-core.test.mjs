@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_SETTINGS, nextQuestion, normaliseSettings, pickDistractors, recordingMatches, stateFromLocality, summary } from '../assets/quiz-core.js';
 
-const config = JSON.parse(readFileSync(new URL('../data/species.json', import.meta.url)));
+const config = JSON.parse(readFileSync(new URL('../data/decks/central-texas/species.json', import.meta.url)));
 const bySci = (sci) => config.species.find((s) => s.sci === sci);
 
 function fakeRecordings() {
@@ -57,7 +57,7 @@ test('state parsing', () => {
   assert.equal(stateFromLocality('Ottawa, Ontario'), null);
 });
 
-test('every species has a call description and source', () => {
+test('every Central Texas species has a call description and source', () => {
   for (const s of config.species) {
     assert.ok(s.callDesc && s.callDesc.length > 5, s.en);
     assert.match(s.soundsUrl, /^https:\/\/www\.allaboutbirds\.org\/guide\/[A-Za-z_-]+\/sounds$/);

@@ -14,7 +14,16 @@ const MIDWEST = ['OH', 'IN', 'IL', 'MI', 'WI', 'MN', 'IA', 'MO', 'ND', 'SD', 'NE
 const NORTHEAST = ['ME', 'NH', 'VT', 'MA', 'RI', 'CT', 'NY', 'NJ', 'PA'];
 const WEST = ['MT', 'ID', 'WY', 'CO', 'UT', 'NV', 'CA', 'OR', 'WA', 'AK', 'HI', 'NM', 'AZ'];
 
+// Caribbean countries/territories as xeno-canto names them (matched case-insensitively).
+const CARIBBEAN = [
+  'Puerto Rico', 'Dominican Republic', 'Haiti', 'Jamaica', 'Cuba', 'Bahamas', 'Cayman Islands', 'Turks and Caicos Islands',
+  'British Virgin Islands', 'United States Virgin Islands', 'Virgin Islands', 'Anguilla', 'Saint Martin', 'Sint Maarten',
+  'Saint Barthélemy', 'Antigua and Barbuda', 'Saint Kitts and Nevis', 'Montserrat', 'Guadeloupe', 'Dominica', 'Martinique',
+  'Saint Lucia', 'Saint Vincent and the Grenadines', 'Barbados', 'Grenada', 'Trinidad and Tobago', 'Aruba', 'Curaçao', 'Bonaire',
+];
+
 // Southern US = US Census "South" plus New Mexico and Arizona.
+// A region is matched by US state (`states`), by country (`countries`), or not at all (both null).
 export const REGIONS = {
   texas: { label: 'Texas only', states: ['TX'] },
   south: { label: 'Southern US', states: [...SOUTHEAST, ...SOUTHWEST] },
@@ -24,7 +33,28 @@ export const REGIONS = {
   northeast: { label: 'Northeast', states: NORTHEAST },
   west: { label: 'West', states: WEST },
   us: { label: 'Anywhere in US', states: null },
+  pr: { label: 'Puerto Rico', countries: ['Puerto Rico'], states: ['PR'] },
+  caribbean: { label: 'Caribbean', countries: CARIBBEAN, states: ['PR'] },
+  anywhere: { label: 'Anywhere', states: null, countries: null },
 };
+
+/** Region keys offered when a deck doesn't list its own (the original US set). */
+export const US_REGION_KEYS = ['texas', 'south', 'southeast', 'southwest', 'midwest', 'northeast', 'west', 'us'];
+
+export function deckRegions(deck) {
+  return (deck?.regions || US_REGION_KEYS).filter((k) => REGIONS[k]);
+}
+
+/** Does a recording (with `st` and `cnt`) fall inside a region? */
+export function inRegion(rec, regionKey) {
+  const r = REGIONS[regionKey];
+  if (!r) return true;
+  if (r.countries) {
+    const cnt = String(rec.cnt || '').toLowerCase();
+    return r.countries.some((c) => c.toLowerCase() === cnt) || (r.states || []).includes(rec.st);
+  }
+  return !r.states || r.states.includes(rec.st);
+}
 
 export const STATES = {
   Alabama: 'AL', Alaska: 'AK', Arizona: 'AZ', Arkansas: 'AR', California: 'CA', Colorado: 'CO', Connecticut: 'CT',
@@ -33,7 +63,7 @@ export const STATES = {
   Massachusetts: 'MA', Michigan: 'MI', Minnesota: 'MN', Mississippi: 'MS', Missouri: 'MO', Montana: 'MT',
   Nebraska: 'NE', Nevada: 'NV', 'New Hampshire': 'NH', 'New Jersey': 'NJ', 'New Mexico': 'NM', 'New York': 'NY',
   'North Carolina': 'NC', 'North Dakota': 'ND', Ohio: 'OH', Oklahoma: 'OK', Oregon: 'OR', Pennsylvania: 'PA',
-  'Rhode Island': 'RI', 'South Carolina': 'SC', 'South Dakota': 'SD', Tennessee: 'TN', Texas: 'TX', Utah: 'UT',
+  'Puerto Rico': 'PR', 'Rhode Island': 'RI', 'South Carolina': 'SC', 'South Dakota': 'SD', Tennessee: 'TN', Texas: 'TX', Utah: 'UT',
   Vermont: 'VT', Virginia: 'VA', Washington: 'WA', 'West Virginia': 'WV', Wisconsin: 'WI', Wyoming: 'WY',
 };
 
@@ -75,11 +105,17 @@ export const DEFAULT_SETTINGS = {
   showSpectrogram: true,
 };
 
-/** Merge saved settings over defaults, dropping values that no longer exist. */
-export function normaliseSettings(saved = {}) {
-  const s = { ...DEFAULT_SETTINGS, ...saved };
-  if (!SEASONS[s.season]) s.season = DEFAULT_SETTINGS.season;
-  if (!REGIONS[s.region]) s.region = DEFAULT_SETTINGS.region;
+/** A deck's defaults: DEFAULT_SETTINGS overlaid with species.json `defaults`. */
+export function deckDefaults(deck) {
+  return { ...DEFAULT_SETTINGS, ...(deck?.defaults || {}) };
+}
+
+/** Merge saved settings over the deck's defaults, dropping values that no longer exist or don't apply to the deck. */
+export function normaliseSettings(saved = {}, deck = null) {
+  const defaults = deckDefaults(deck);
+  const s = { ...defaults, ...saved };
+  if (!SEASONS[s.season]) s.season = defaults.season;
+  if (!deckRegions(deck).includes(s.region)) s.region = defaults.region;
   delete s.nearKm;
   return s;
 }
@@ -101,9 +137,7 @@ export function recordingMatches(rec, settings) {
   if (settings.soundType === 'songs' && rec.kind === 'call') return false;
   const months = SEASONS[settings.season]?.months;
   if (months && !months.includes(rec.month)) return false;
-  const states = REGIONS[settings.region]?.states;
-  if (states && !states.includes(rec.st)) return false;
-  return true;
+  return inRegion(rec, settings.region);
 }
 
 /** Map sci -> recordings that pass the current filters, for species in the pool. */
@@ -236,7 +270,7 @@ export function photoFor(photos, sci, season, rand = Math.random) {
       : [adults, list];
   const pool = pools.find((p) => p.length);
   const p = pool[Math.floor(rand() * pool.length)];
-  return { ...p, src: AAB_PHOTO(p.id, 720) };
+  return { ...p, src: p.src || AAB_PHOTO(p.id, 720) };
 }
 
 // Older photos.json (iNaturalist): { [season]: [{ src, credit, obs }] }

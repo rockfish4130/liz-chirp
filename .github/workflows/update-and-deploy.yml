@@ -9,6 +9,10 @@ on:
         description: Re-download recordings from xeno-canto
         type: boolean
         default: true
+      deck:
+        description: Deck id to refresh (blank = all decks)
+        type: string
+        default: ''
   schedule:
     # Monthly refresh so new recordings rotate in.
     - cron: '17 9 1 * *'
@@ -27,54 +31,62 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Decide whether to re-download
+      - name: Decide which decks to re-download
         id: decide
         env:
           EVENT: ${{ github.event_name }}
           REFETCH: ${{ inputs.refetch }}
+          DECK: ${{ inputs.deck }}
           HAS_KEY: ${{ secrets.XC_API_KEY != '' }}
         run: |
-          run=false
-          if [ "$EVENT" = "schedule" ]; then run=true; fi
-          if [ "$EVENT" = "workflow_dispatch" ] && [ "$REFETCH" = "true" ]; then run=true; fi
-          if [ "$EVENT" = "push" ] && git diff --name-only HEAD^ HEAD 2>/dev/null | grep -qE '^(data/species.json|scripts/fetch-recordings.mjs)$'; then run=true; fi
-          photos=$run
-          if [ "$EVENT" = "push" ] && git diff --name-only HEAD^ HEAD 2>/dev/null | grep -qE '^scripts/fetch-photos.mjs$'; then photos=true; fi
-          if [ ! -f data/photos.json ]; then photos=true; fi
-          if [ "$run" = "true" ] && [ "$HAS_KEY" != "true" ]; then
-            echo "::warning::XC_API_KEY secret is not set, skipping the recording download."
-            run=false
+          all=$(node -e "console.log(require('./data/decks.json').decks.map(d=>d.id).join(' '))")
+          decks=""
+          if [ "$EVENT" = "schedule" ]; then decks="$all"; fi
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$REFETCH" = "true" ]; then decks="${DECK:-$all}"; fi
+          if [ "$EVENT" = "push" ]; then
+            # Only species lists that were added or edited (a pure move/rename doesn't count).
+            decks=$(git diff --name-only --diff-filter=AM HEAD^ HEAD 2>/dev/null | sed -nE 's#^data/decks/([^/]+)/species\.json$#\1#p' | tr '\n' ' ')
           fi
-          echo "run=$run" >> "$GITHUB_OUTPUT"
+          decks=$(echo $decks)
+          photos="$decks"
+          if [ "$EVENT" = "push" ] && git diff --name-only HEAD^ HEAD 2>/dev/null | grep -qE '^scripts/fetch-photos.mjs$'; then photos="$all"; fi
+          if [ -n "$decks" ] && [ "$HAS_KEY" != "true" ]; then
+            echo "::warning::XC_API_KEY secret is not set, skipping the recording download."
+            decks=""
+          fi
+          echo "decks=$decks" >> "$GITHUB_OUTPUT"
           echo "photos=$photos" >> "$GITHUB_OUTPUT"
+          echo "Recordings for: ${decks:-none}; photos for: ${photos:-none}"
 
       - uses: actions/setup-node@v4
-        if: steps.decide.outputs.run == 'true' || steps.decide.outputs.photos == 'true'
+        if: steps.decide.outputs.decks != '' || steps.decide.outputs.photos != ''
         with:
           node-version: 20
 
       - name: Download recordings from xeno-canto
-        if: steps.decide.outputs.run == 'true'
+        if: steps.decide.outputs.decks != ''
         env:
           XC_API_KEY: ${{ secrets.XC_API_KEY }}
-        run: node scripts/fetch-recordings.mjs
+          DECKS: ${{ steps.decide.outputs.decks }}
+        run: for d in $DECKS; do node scripts/fetch-recordings.mjs --deck "$d"; done
 
-      - name: Download photo list from All About Birds
-        if: steps.decide.outputs.photos == 'true'
+      - name: Download photo lists from All About Birds
+        if: steps.decide.outputs.photos != ''
         continue-on-error: true
-        run: node scripts/fetch-photos.mjs
+        env:
+          DECKS: ${{ steps.decide.outputs.photos }}
+        run: for d in $DECKS; do node scripts/fetch-photos.mjs --deck "$d" || true; done
 
       - name: Commit data
-        if: steps.decide.outputs.run == 'true' || steps.decide.outputs.photos == 'true'
+        if: steps.decide.outputs.decks != '' || steps.decide.outputs.photos != ''
         run: |
-          git add -N data/photos.json 2>/dev/null || true
-          if git diff --quiet -- data/recordings.json data/photos.json; then
+          git add -A data/decks
+          if git diff --cached --quiet; then
             echo "No changes."
             exit 0
           fi
           git config user.name "liz-chirp-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/recordings.json data/photos.json 2>/dev/null || git add data/recordings.json
           git commit -m "Refresh recordings and photos"
           git pull --rebase origin main
           git push origin HEAD:main

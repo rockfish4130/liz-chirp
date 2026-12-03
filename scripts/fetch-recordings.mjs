@@ -1,24 +1,25 @@
 #!/usr/bin/env node
-// Pulls candidate recordings from the xeno-canto API (v3) for every species in
-// data/species.json and writes the best ones to data/recordings.json.
+// Pulls candidate recordings from the xeno-canto API (v3) for every species in a
+// deck's species.json and writes the best ones to that deck's recordings.json.
 //
-// Usage: XC_API_KEY=... node scripts/fetch-recordings.mjs
+// Usage: XC_API_KEY=... node scripts/fetch-recordings.mjs [--deck <id>] [scientific names...]
+//   no --deck: every deck in data/decks.json; names: only refetch those species.
 // The key must never be committed; in CI it comes from the XC_API_KEY secret.
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { REGIONS, SEASONS, stateFromLocality } from '../assets/quiz-core.js';
+import { SEASONS, inRegion, stateFromLocality } from '../assets/quiz-core.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SPECIES_FILE = path.join(ROOT, 'data', 'species.json');
-const OUT_FILE = path.join(ROOT, 'data', 'recordings.json');
 const API = 'https://xeno-canto.org/api/3/recordings';
 const USER_AGENT = 'LizChirp/1.0 (+https://github.com/rockfish4130/liz-chirp)';
 
 // Clips are picked per region x season bucket so every filter combination in the
-// quiz has something to play. Texas gets its own bucket so local clips are favoured.
-const BUCKET_REGIONS = ['texas', 'southeast', 'southwest', 'midwest', 'northeast', 'west'];
+// quiz has something to play. Decks can override both lists in species.json `fetch`.
+// Defaults (US decks): search the US only; Texas gets its own bucket so local clips are favoured.
+const DEFAULT_QUERIES = ['cnt:"united states"'];
+const DEFAULT_BUCKETS = ['texas', 'southeast', 'southwest', 'midwest', 'northeast', 'west', 'us'];
 const BUCKET_SEASONS = ['winter', 'spring', 'summer', 'fall'];
 const QUALITY_SCORE = { A: 4, B: 3, C: 1 };
 
@@ -69,7 +70,7 @@ function distanceKm(lat1, lon1, lat2, lon2) {
   return 6371 * 2 * Math.asin(Math.sqrt(a));
 }
 
-function normalise(r, sp, region, maxLen) {
+function normalise(r, sp, region, maxLen, usOnly) {
   if (!r.file || r.file === 'restricted_species') return null;
   if (r.status && r.status !== 'identified') return null;
   if (!QUALITY_SCORE[r.q]) return null;
@@ -82,7 +83,7 @@ function normalise(r, sp, region, maxLen) {
   const month = r.date ? Number(String(r.date).slice(5, 7)) || null : null;
   const dist = Number.isFinite(lat) && Number.isFinite(lon) ? distanceKm(region.lat, region.lon, lat, lon) : null;
   const cnt = String(r.cnt || '');
-  if (!/united states/i.test(cnt)) return null;
+  if (usOnly && !/united states/i.test(cnt)) return null;
   return {
     id: r.id,
     sci: sp.sci,
@@ -117,13 +118,12 @@ function score(rec) {
 }
 
 function inBucket(rec, regionKey, seasonKey) {
-  const states = REGIONS[regionKey].states;
   const months = SEASONS[seasonKey].months;
-  return (!states || states.includes(rec.st)) && (!months || months.includes(rec.month));
+  return inRegion(rec, regionKey) && (!months || months.includes(rec.month));
 }
 
 /** Top clips per region x season bucket, plus the best overall, max 3 per recordist per bucket. */
-function pick(candidates, perBucket, overall) {
+function pick(candidates, perBucket, overall, buckets) {
   const scored = candidates.map((c) => ({ c, s: score(c) })).sort((a, b) => b.s - a.s).map((x) => x.c);
   const chosen = new Map();
   const take = (list, n) => {
@@ -138,42 +138,55 @@ function pick(candidates, perBucket, overall) {
       got++;
     }
   };
-  for (const r of BUCKET_REGIONS) for (const se of BUCKET_SEASONS) take(scored.filter((c) => inBucket(c, r, se)), perBucket);
-  for (const se of BUCKET_SEASONS) take(scored.filter((c) => inBucket(c, 'us', se)), perBucket);
+  for (const r of buckets) for (const se of BUCKET_SEASONS) take(scored.filter((c) => inBucket(c, r, se)), perBucket);
   take(scored, overall);
   return [...chosen.values()];
 }
 
-async function gather(baseQuery, sp, region, maxLen, maxPages) {
+/**
+ * Search each geographic query in order (e.g. Puerto Rico, then the Caribbean, then anywhere).
+ * Later queries only run while there are fewer than 40 candidates, and fetch one page.
+ */
+async function gather(baseQuery, sp, ctx, maxPages) {
   const seen = new Map();
-  let page = 1;
-  let pages = 1;
-  do {
-    const data = await query(`${baseQuery} cnt:"united states"`, page);
-    pages = data.numPages || 1;
-    for (const r of data.recordings || []) {
-      const n = normalise(r, sp, region, maxLen);
-      if (n && !seen.has(n.id)) seen.set(n.id, n);
-    }
-    page++;
-    await sleep(600);
-  } while (page <= Math.min(pages, maxPages));
+  for (const [i, geo] of ctx.queries.entries()) {
+    if (i > 0 && seen.size >= 40) break;
+    const limit = i === 0 ? maxPages : 1;
+    let page = 1;
+    let pages = 1;
+    do {
+      const data = await query(`${baseQuery}${geo ? ' ' + geo : ''}`, page);
+      pages = data.numPages || 1;
+      for (const r of data.recordings || []) {
+        const n = normalise(r, sp, ctx.region, ctx.maxLen, ctx.usOnly);
+        if (n && !seen.has(n.id)) seen.set(n.id, n);
+      }
+      page++;
+      await sleep(600);
+    } while (page <= Math.min(pages, limit));
+  }
   return [...seen.values()];
 }
 
 async function fetchSpecies(sp, cfg, region) {
-  const maxLen = cfg.maxLengthSec || 45;
   const perBucket = cfg.clipsPerBucket ?? 2;
+  const ctx = {
+    region,
+    maxLen: cfg.maxLengthSec || 45,
+    queries: cfg.queries || DEFAULT_QUERIES,
+    usOnly: !cfg.queries,
+  };
+  const buckets = cfg.buckets || DEFAULT_BUCKETS;
   let note = '';
   const collect = async (taxon) => {
     let calls = [];
     let songs = [];
     try {
-      calls = await gather(`${taxon} type:call`, sp, region, maxLen, 4);
-      songs = await gather(`${taxon} type:song`, sp, region, maxLen, 2);
+      calls = await gather(`${taxon} type:call`, sp, ctx, 4);
+      songs = await gather(`${taxon} type:song`, sp, ctx, 2);
     } catch (err) {
       // If the type tag is rejected, fall back to an untyped search and sort by the type field.
-      const all = await gather(taxon, sp, region, maxLen, 4);
+      const all = await gather(taxon, sp, ctx, 4);
       calls = all;
       songs = all;
       note = `type search failed (${err.message.slice(0, 60)})`;
@@ -181,6 +194,18 @@ async function fetchSpecies(sp, cfg, region) {
     return { calls, songs };
   };
   let { calls, songs } = await collect(`sp:"${sp.sci.toLowerCase()}" grp:birds`);
+  // Older/other taxonomies (e.g. a split species still filed under its parent on xeno-canto).
+  for (const alt of sp.altSci || []) {
+    if (calls.length + songs.length) break;
+    ({ calls, songs } = await collect(`sp:"${alt.toLowerCase()}" grp:birds`));
+    // The parent name covers other islands' birds too, so keep only the deck's home region.
+    const home = (cfg.buckets || [])[0];
+    if (home) {
+      calls = calls.filter((c) => inRegion(c, home));
+      songs = songs.filter((c) => inRegion(c, home));
+    }
+    if (calls.length + songs.length) note = `matched as ${alt}`;
+  }
   if (calls.length + songs.length === 0 && sp.en) {
     // Scientific names drift between taxonomies; retry on the exact English name.
     ({ calls, songs } = await collect(`en:"=${sp.en.toLowerCase()}" grp:birds`));
@@ -188,16 +213,40 @@ async function fetchSpecies(sp, cfg, region) {
   }
   const callPool = calls.filter((c) => c.kind === 'call' || c.kind === 'both');
   const songPool = songs.filter((c) => c.kind === 'song');
-  const pickedCalls = pick(callPool, perBucket, cfg.callsPerSpecies ?? 12);
-  const pickedSongs = pick(songPool, Math.max(1, perBucket - 1), cfg.songsPerSpecies ?? 6);
+  const pickedCalls = pick(callPool, perBucket, cfg.callsPerSpecies ?? 12, buckets);
+  const pickedSongs = pick(songPool, Math.max(1, perBucket - 1), cfg.songsPerSpecies ?? 6, buckets);
   return { recordings: [...pickedCalls, ...pickedSongs], candidates: callPool.length + songPool.length, note };
 }
 
+function parseArgs(argv) {
+  const args = { deck: null, only: [] };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--deck') args.deck = argv[++i];
+    else args.only.push(argv[i]);
+  }
+  return args;
+}
+
 async function main() {
+  const { deck, only } = parseArgs(process.argv.slice(2));
+  const index = JSON.parse(await readFile(path.join(ROOT, 'data', 'decks.json'), 'utf8'));
+  const ids = deck ? [deck] : index.decks.map((d) => d.id);
+  let allFailed = true;
+  for (const id of ids) {
+    console.log(`\n=== Deck: ${id} ===`);
+    if (await runDeck(id, only)) allFailed = false;
+  }
+  if (allFailed) process.exit(1);
+}
+
+/** Returns false only if every species in the deck failed. */
+async function runDeck(deckId, only) {
+  const dir = path.join(ROOT, 'data', 'decks', deckId);
+  const SPECIES_FILE = path.join(dir, 'species.json');
+  const OUT_FILE = path.join(dir, 'recordings.json');
   const config = JSON.parse(await readFile(SPECIES_FILE, 'utf8'));
   const region = config.region || { lat: 30.27, lon: -97.74 };
   const cfg = config.fetch || {};
-  const only = process.argv.slice(2); // optional: limit to given scientific names
 
   let previous = { species: {}, recordings: [] };
   try {
@@ -238,7 +287,7 @@ async function main() {
   await writeFile(OUT_FILE, body);
   const failed = Object.values(out.species).filter((s) => s.error).length;
   console.log(`\nWrote ${out.recordings.length} recordings for ${targets.length} species${failed ? ` (${failed} failed)` : ''}.`);
-  if (failed === targets.length && targets.length) process.exit(1);
+  return !(failed === targets.length && targets.length);
 }
 
 main().catch((err) => {

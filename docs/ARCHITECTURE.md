@@ -1,9 +1,10 @@
 # Architecture
 
-Static site, no build. The browser loads `index.html` → `assets/app.js` (ES module) → `assets/quiz-core.js`, then fetches three JSON files from `data/`. Everything else (audio, photos, sonograms) is loaded straight from xeno-canto and All About Birds.
+Static site, no build. The browser loads `index.html` → `assets/app.js` (ES module) → `assets/quiz-core.js`, then fetches `data/decks.json` and the chosen deck's three JSON files from `data/decks/<id>/`. Everything else (audio, photos, sonograms) is loaded straight from xeno-canto and All About Birds.
 
 ```
               ┌──────────── GitHub Actions (update-and-deploy.yml) ────────────┐
+decks/<id>/   │
 species.json ─┤ fetch-recordings.mjs ──► recordings.json   (xeno-canto API v3)  │
   (edited by  │ fetch-photos.mjs ──────► photos.json      (All About Birds; 403 │
   admin page) │                                            from Actions)        │
@@ -11,6 +12,15 @@ species.json ─┤ fetch-recordings.mjs ──► recordings.json   (xeno-canto
 browser: index.html + app.js + quiz-core.js + data/*.json
          audio ◄── xeno-canto · photos ◄── allaboutbirds.org · sonograms ◄── xeno-canto
 ```
+
+## Decks
+
+A deck is a folder `data/decks/<id>/` with `species.json`, `recordings.json`, `photos.json`, listed in `data/decks.json` (`{ default, decks: [{ id, name }] }`).
+
+- **Choosing:** `?deck=<id>` → last deck used (`localStorage['lc.deck']`) → `decks.json` default. Switching in Settings reloads the page with `?deck=` (omitted for the default deck).
+- **Per-deck behaviour comes from data, not code:** `species.json` may set `defaults` (overrides `DEFAULT_SETTINGS`), `regions` (region keys offered; default the US set) and `fetch.queries` / `fetch.buckets` (where and how recordings are searched/bucketed). Central Texas sets none of these, so it uses the code defaults.
+- **Per-deck storage:** settings in `lc.settings.<deckId>` (Central Texas falls back to the pre-deck `lc.settings`); stats `lc.stats` are shared and keyed by scientific name.
+- **Admin:** `admin.html?deck=<id>` edits that deck; "Refresh recordings" dispatches the workflow with `deck=<id>`.
 
 ## Modules
 
@@ -20,19 +30,21 @@ No DOM access. Imported by the browser, `scripts/*.mjs` and `tests/*`. Exports:
 | Export | Purpose |
 | --- | --- |
 | `SEASONS` | `winter` Nov–Feb, `spring` Mar–May, `summer` Jun–Aug, `fall` Sep–Oct, `any`. Each has `label` and `months` (null for `any`). |
-| `REGIONS` | `texas`, `south` (Census South + NM + AZ, default), `southeast`, `southwest`, `midwest`, `northeast`, `west`, `us`. Each has `label` and `states` (2-letter codes; null = all US). |
+| `REGIONS` | US: `texas`, `south` (Census South + NM + AZ, US default), `southeast`, `southwest`, `midwest`, `northeast`, `west`, `us` (match on `rec.st`; `states: null` = all). Elsewhere: `pr`, `caribbean` (match on `rec.cnt`, plus `st: 'PR'`), `anywhere` (no filter). |
+| `US_REGION_KEYS`, `deckRegions(deck)`, `inRegion(rec, key)` | Region keys a deck offers (deck `regions` or the US set) and the single region test used by both the quiz and the fetcher. |
+| `deckDefaults(deck)` | `DEFAULT_SETTINGS` overlaid with the deck's `defaults`. |
 | `STATES`, `stateFromLocality(loc)` | Parse a US state code from a xeno-canto locality string. Used at fetch time to fill `recording.st`. |
-| `DEFAULT_SETTINGS`, `normaliseSettings(saved)` | Default quiz settings and migration of old saved values (e.g. old `region: 'near'`). **Add a migration here whenever you rename or remove a setting value.** |
+| `DEFAULT_SETTINGS`, `normaliseSettings(saved, deck)` | Default quiz settings and migration of saved values: unknown seasons and regions not offered by the deck fall back to the deck defaults (e.g. old `region: 'near'`). **Add a migration here whenever you rename or remove a setting value.** |
 | `speciesGroups`, `activeSpecies` | Group list and the species allowed by the group filter (inactive species are excluded everywhere). |
 | `recordingMatches(rec, settings)` | Sound type (`calls` excludes `kind:'song'`, `songs` excludes `kind:'call'`; `both`-kind clips count as calls), season by `rec.month`, region by `rec.st`. |
 | `eligibleRecordings` / `summary` | Map of species → matching clips; counts for the settings drawer. |
 | `similarity`, `pickDistractors` | Wrong-answer choice (below). |
 | `nextQuestion(config, recordings, settings, stats, history)` | Picks the answer species, its clip and shuffled options. |
-| `AAB_PHOTO(id, size)`, `photoFor(photos, sci, season)` | Photo URL and seasonal photo choice (below). Also reads the legacy iNaturalist `photos.json` shape. |
+| `AAB_PHOTO(id, size)`, `photoFor(photos, sci, season)` | Photo URL (a photo's own `src` wins, e.g. Macaulay CDN; else the AAB URL from `id`) and seasonal photo choice (below). Also reads the legacy iNaturalist `photos.json` shape. |
 
 ### `assets/app.js` (quiz UI)
-- Loads `data/species.json`, `data/recordings.json`, `data/photos.json` (each with `?v=<timestamp>` to dodge caching).
-- Settings drawer: segmented buttons are generated from `SEASONS`; region is a `<select>` from `REGIONS`; everything persists to `localStorage['lc.settings']`.
+- Loads `data/decks.json`, picks the deck, then loads that deck's `species.json`, `recordings.json`, `photos.json` (each with `?v=<timestamp>` to dodge caching).
+- Settings drawer: Deck `<select>` (hidden if only one deck); segmented buttons generated from `SEASONS`; region `<select>` from `deckRegions(config)`; everything persists to `localStorage['lc.settings.<deckId>']`.
 - Flashcard flow: `next()` → `nextQuestion()` → render photo tiles (`photoFor`) → play clip. `answer()` records stats (`localStorage['lc.stats']`: `{ [sci]: { seen, correct, confusedWith: { [sci]: n } } }`) and calls `showDetail()` for the mystery bird.
 - After answering, `sampleOf(sp)` shows any option's detail. **Per-flashcard clip cache:** `current.clips[sci]` is set on first tap (mystery bird = `current.recording`) and reused on every later tap; `sampleOf(sp, true)` (the "Hear a different clip" button) plays another clip without changing the cache.
 - `clipsFor(sp)` = clips matching current filters, falling back to any clip of the right sound type, then any clip.
@@ -40,8 +52,8 @@ No DOM access. Imported by the browser, `scripts/*.mjs` and `tests/*`. Exports:
 - Keyboard: Space play/replay, 1–6 answer (after answering: show that bird), Enter next, Esc closes drawers.
 
 ### `assets/admin.js` (admin UI)
-- Read-only without a token (reads the deployed `data/species.json`).
-- With a fine-grained GitHub token (Contents + Actions read/write, stored in `localStorage['lc.adminToken']`) it reads/writes `data/species.json` via the GitHub Contents API (`PUT` with the file `sha`) and dispatches `update-and-deploy.yml` (`inputs.refetch=true`) for "Refresh recordings". It polls the latest run for status.
+- Read-only without a token (reads the deployed `data/decks/<id>/species.json`).
+- With a fine-grained GitHub token (Contents + Actions read/write, stored in `localStorage['lc.adminToken']`) it reads/writes the selected deck's `species.json` via the GitHub Contents API (`PUT` with the file `sha`) and dispatches `update-and-deploy.yml` (`inputs.refetch=true`, `inputs.deck=<id>`) for "Refresh recordings". It polls the latest run for status.
 - Edits: active flag, names, group, family, `callDesc`/`songDesc`, bulk paste, sound-alike groups, download settings. A save commits to `main`, which triggers a recording download because `species.json` changed.
 
 ## Quiz logic
@@ -56,12 +68,12 @@ No DOM access. Imported by the browser, `scripts/*.mjs` and `tests/*`. Exports:
 
 **Photos (`photoFor`).** Each photo has `seasons` (from caption + month, see DATA.md). For a specific season: adults tagged with that season → any photo tagged with it → any adult → anything. "Any time" picks a random adult. Tiles use the 720 px image.
 
-**Sound descriptions.** `showDetail` shows `songDesc` for `kind:'song'` clips (falling back to `callDesc`), otherwise `callDesc`, with links to the All About Birds sounds page and ID page.
+**Sound descriptions.** `showDetail` shows `songDesc` for `kind:'song'` clips (falling back to `callDesc`), otherwise `callDesc` (falling back to `songDesc`), with source links: All About Birds sounds + ID pages, or the eBird species page, depending on `soundsUrl`.
 
 ## Styling
 `assets/style.css` uses CSS variables in `:root` (paper/moss/rust palette, serif headings). Choice tiles are square (`aspect-ratio: 1`) in an auto-fill grid capped by the 640 px card, two columns on phones. Admin-only styles live in `assets/admin.css`.
 
 ## Deployment
 `.github/workflows/update-and-deploy.yml`, job `update` then job `deploy`:
-- `update` decides whether to download: recordings on schedule (1st of month 09:17 UTC), on manual dispatch with `refetch`, or on a push that changes `data/species.json` / `scripts/fetch-recordings.mjs` (and only if `XC_API_KEY` exists). Photos on the same triggers, or when `scripts/fetch-photos.mjs` changes, or when `photos.json` is missing (`continue-on-error`). Commits changed data as `liz-chirp-bot`.
+- `update` decides **which decks** to download: all decks on schedule (1st of month 09:17 UTC); on manual dispatch with `refetch`, the `deck` input or all; on a push, only decks whose `species.json` was added or edited (a pure move/rename doesn't count; editing the fetch scripts doesn't trigger downloads — dispatch manually). Requires `XC_API_KEY`. Photos run for the same decks (all decks if `scripts/fetch-photos.mjs` changed), `continue-on-error`. Commits changed `data/decks/` as `liz-chirp-bot`.
 - `deploy` checks out the latest `main`, copies `index.html admin.html assets data` into `_site`, rewrites `?v=dev` → short commit hash, uploads and deploys to Pages (one automatic retry).

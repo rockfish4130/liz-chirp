@@ -20,5 +20,5 @@ First line: imperative summary (≤ 72 chars). Body: why, and anything a future 
 ## Don'ts
 - Don't commit API keys or tokens.
 - Don't add copied audio or image files to the repo; link to the source and keep credits.
-- Don't hand-edit `data/recordings.json` or `data/photos.json`; regenerate them.
+- Don't hand-edit a deck's `recordings.json` or `photos.json`; regenerate them.
 - Don't rename saved-setting values without a migration in `normaliseSettings()`.

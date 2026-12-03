@@ -12,6 +12,30 @@ let recData = { species: {}, recordings: [] };
 
 $('repoName').textContent = `${REPO.owner}/${REPO.name}`;
 
+// Which deck is being edited: ?deck=<id>, else the default deck.
+let deckId = new URLSearchParams(location.search).get('deck') || 'central-texas';
+const deckPath = (file) => `data/decks/${deckId}/${file}`;
+
+async function loadDecks() {
+  try {
+    const res = await fetch(`data/decks.json?v=${Date.now()}`);
+    const idx = await res.json();
+    if (!idx.decks.some((d) => d.id === deckId)) deckId = idx.default;
+    $('deckSelect').innerHTML = idx.decks.map((d) => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
+    $('deckSelect').value = deckId;
+  } catch {}
+}
+$('deckSelect').addEventListener('change', (e) => {
+  if (config && JSON.stringify(config) !== original && !window.confirm('Discard unsaved changes to this deck?')) {
+    e.target.value = deckId;
+    return;
+  }
+  original = JSON.stringify(config); // suppress the unload prompt
+  const url = new URL(location.href);
+  url.searchParams.set('deck', e.target.value);
+  location.href = url.toString();
+});
+
 /* ---------- GitHub helpers ---------- */
 
 async function gh(path, opts = {}) {
@@ -50,7 +74,7 @@ function b64decode(b64) {
 async function loadConfig() {
   if (token) {
     try {
-      const file = await gh(`/contents/data/species.json?ref=${REPO.branch}`);
+      const file = await gh(`/contents/${deckPath('species.json')}?ref=${REPO.branch}`);
       sha = file.sha;
       setConfig(JSON.parse(b64decode(file.content)));
       $('authStatus').textContent = 'Signed in. Edits save to GitHub.';
@@ -64,13 +88,13 @@ async function loadConfig() {
   } else {
     $('authStatus').textContent = 'Read-only until you sign in.';
   }
-  const res = await fetch(`data/species.json?v=${Date.now()}`);
+  const res = await fetch(`${deckPath('species.json')}?v=${Date.now()}`);
   setConfig(await res.json());
 }
 
 async function loadRecordings() {
   try {
-    const res = await fetch(`data/recordings.json?v=${Date.now()}`);
+    const res = await fetch(`${deckPath('recordings.json')}?v=${Date.now()}`);
     if (res.ok) recData = await res.json();
   } catch {}
   const n = recData.recordings?.length || 0;
@@ -327,12 +351,12 @@ $('saveBtn').addEventListener('click', async () => {
   $('dirtyLabel').textContent = 'Saving…';
   try {
     const body = {
-      message: 'Update target species (admin panel)',
+      message: `Update ${deckId} species (admin panel)`,
       content: b64encode(JSON.stringify(config, null, 2) + '\n'),
       sha,
       branch: REPO.branch,
     };
-    const res = await gh('/contents/data/species.json', { method: 'PUT', body: JSON.stringify(body) });
+    const res = await gh(`/contents/${deckPath('species.json')}`, { method: 'PUT', body: JSON.stringify(body) });
     sha = res.content.sha;
     original = JSON.stringify(config);
     markDirty();
@@ -353,7 +377,7 @@ $('refreshBtn').addEventListener('click', async () => {
   try {
     await gh(`/actions/workflows/${REPO.workflow}/dispatches`, {
       method: 'POST',
-      body: JSON.stringify({ ref: REPO.branch, inputs: { refetch: 'true' } }),
+      body: JSON.stringify({ ref: REPO.branch, inputs: { refetch: 'true', deck: deckId } }),
     });
     $('runStatus').textContent = 'Started. This usually takes 3–6 minutes.';
     setTimeout(loadRunStatus, 6000);
@@ -396,4 +420,4 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
-loadConfig().then(loadRecordings);
+loadDecks().then(loadConfig).then(loadRecordings);

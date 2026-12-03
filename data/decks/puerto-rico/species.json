@@ -1,0 +1,534 @@
+{
+  "region": {
+    "name": "Puerto Rico",
+    "lat": 18.25,
+    "lon": -66.5
+  },
+  "defaults": {
+    "season": "any",
+    "region": "pr",
+    "soundType": "both"
+  },
+  "regions": [
+    "pr",
+    "caribbean",
+    "anywhere"
+  ],
+  "fetch": {
+    "clipsPerBucket": 3,
+    "callsPerSpecies": 12,
+    "songsPerSpecies": 8,
+    "maxLengthSec": 60,
+    "queries": [
+      "cnt:\"puerto rico\"",
+      "box:10,-86,27,-59",
+      ""
+    ],
+    "buckets": [
+      "pr",
+      "caribbean",
+      "anywhere"
+    ]
+  },
+  "species": [
+    {
+      "en": "Puerto Rican Tody",
+      "sci": "Todus mexicanus",
+      "family": "Todidae",
+      "group": "Forest specialties",
+      "active": true,
+      "endemic": true,
+      "ebird": "purtod1",
+      "callDesc": "A loud, buzzy zhip, zhip, often heard before the bird is seen.",
+      "soundsUrl": "https://ebird.org/species/purtod1"
+    },
+    {
+      "en": "Puerto Rican Woodpecker",
+      "sci": "Melanerpes portoricensis",
+      "family": "Picidae",
+      "group": "Forest specialties",
+      "active": true,
+      "endemic": true,
+      "ebird": "purwoo1",
+      "callDesc": "An emphatic pik!, often repeated, sometimes in a fast, accelerating series. Drums softly.",
+      "soundsUrl": "https://ebird.org/species/purwoo1"
+    },
+    {
+      "en": "Puerto Rican Lizard-Cuckoo",
+      "sci": "Coccyzus vieilloti",
+      "family": "Cuculidae",
+      "group": "Cuckoos",
+      "active": true,
+      "endemic": true,
+      "ebird": "purlic1",
+      "callDesc": "A harsh craaa.",
+      "songDesc": "A long, fast, ratcheting keh-keh-keh that may speed up or slow down.",
+      "soundsUrl": "https://ebird.org/species/purlic1"
+    },
+    {
+      "en": "Puerto Rican Oriole",
+      "sci": "Icterus portoricensis",
+      "family": "Icteridae",
+      "group": "Blackbirds & orioles",
+      "active": true,
+      "endemic": true,
+      "ebird": "graori4",
+      "callDesc": "A buzzy zzwhi and an emphatic tchu.",
+      "songDesc": "A fluid run of up- and down-slurred whistles.",
+      "soundsUrl": "https://ebird.org/species/graori4"
+    },
+    {
+      "en": "Puerto Rican Flycatcher",
+      "sci": "Myiarchus antillarum",
+      "family": "Tyrannidae",
+      "group": "Flycatchers & kingbirds",
+      "active": true,
+      "endemic": true,
+      "ebird": "purfly1",
+      "callDesc": "A quick tsee-ick and a long, plaintive pheeeee.",
+      "soundsUrl": "https://ebird.org/species/purfly1"
+    },
+    {
+      "en": "Puerto Rican Emerald",
+      "sci": "Riccordia maugaeus",
+      "family": "Trochilidae",
+      "group": "Hummingbirds",
+      "active": true,
+      "endemic": true,
+      "ebird": "pureme1",
+      "altSci": [
+        "Chlorostilbon maugaeus"
+      ],
+      "callDesc": "A high, thin, metallic tsip, single or in a series.",
+      "songDesc": "A fast twittering.",
+      "soundsUrl": "https://ebird.org/species/pureme1"
+    },
+    {
+      "en": "Green Mango",
+      "sci": "Anthracothorax viridis",
+      "family": "Trochilidae",
+      "group": "Hummingbirds",
+      "active": true,
+      "endemic": true,
+      "ebird": "greman1",
+      "callDesc": "A thin, high twitter and a sharp, high tsip.",
+      "soundsUrl": "https://ebird.org/species/greman1"
+    },
+    {
+      "en": "Puerto Rican Mango",
+      "sci": "Anthracothorax aurulentus",
+      "family": "Trochilidae",
+      "group": "Hummingbirds",
+      "active": true,
+      "ebird": "antman3",
+      "altSci": [
+        "Anthracothorax dominicus"
+      ],
+      "soundsUrl": "https://ebird.org/species/antman3"
+    },
+    {
+      "en": "Puerto Rican Spindalis",
+      "sci": "Spindalis portoricensis",
+      "family": "Phaenicophilidae",
+      "group": "Forest specialties",
+      "active": true,
+      "endemic": true,
+      "ebird": "purspi",
+      "callDesc": "Assorted high squeaks and short whistles.",
+      "soundsUrl": "https://ebird.org/species/purspi"
+    },
+    {
+      "en": "Puerto Rican Bullfinch",
+      "sci": "Melopyrrha portoricensis",
+      "family": "Thraupidae",
+      "group": "Tanagers, grassquits & kin",
+      "active": true,
+      "endemic": true,
+      "ebird": "purbul1",
+      "altSci": [
+        "Loxigilla portoricensis"
+      ],
+      "callDesc": "A soft chup and a whistled chew-wee.",
+      "songDesc": "Three to five whistled wheet notes, then a thin buzz: zzzzz.",
+      "soundsUrl": "https://ebird.org/species/purbul1"
+    },
+    {
+      "en": "Puerto Rican Tanager",
+      "sci": "Nesospingus speculiferus",
+      "family": "Phaenicophilidae",
+      "group": "Forest specialties",
+      "active": true,
+      "endemic": true,
+      "ebird": "purtan1",
+      "callDesc": "A high, thin tsit or chit, single or in a series.",
+      "songDesc": "Sweet two-part phrases such as chu-wit, see-you.",
+      "soundsUrl": "https://ebird.org/species/purtan1"
+    },
+    {
+      "en": "Puerto Rican Amazon",
+      "sci": "Amazona vittata",
+      "family": "Psittacidae",
+      "group": "Parrots",
+      "active": true,
+      "endemic": true,
+      "ebird": "purpar1",
+      "callDesc": "A loud, harsh wee-uh.",
+      "soundsUrl": "https://ebird.org/species/purpar1"
+    },
+    {
+      "en": "Elfin-woods Warbler",
+      "sci": "Setophaga angelae",
+      "family": "Parulidae",
+      "group": "Forest specialties",
+      "active": true,
+      "endemic": true,
+      "ebird": "elwwar1",
+      "callDesc": "A high, thin peet.",
+      "songDesc": "A thin trill, higher in the first half and lower in the second.",
+      "soundsUrl": "https://ebird.org/species/elwwar1"
+    },
+    {
+      "en": "Puerto Rican Euphonia",
+      "sci": "Chlorophonia sclateri",
+      "family": "Fringillidae",
+      "group": "Forest specialties",
+      "active": true,
+      "endemic": true,
+      "ebird": "anteup3",
+      "altSci": [
+        "Euphonia sclateri",
+        "Euphonia musica"
+      ],
+      "callDesc": "A lively beep (single or repeated), a quick whip-ip, a rough djip and a plaintive wheee.",
+      "songDesc": "A fast jumble of tinkling, squeaky and whistled notes.",
+      "soundsUrl": "https://ebird.org/species/anteup3"
+    },
+    {
+      "en": "Pearly-eyed Thrasher",
+      "sci": "Margarops fuscatus",
+      "family": "Mimidae",
+      "group": "Thrushes & thrashers",
+      "active": true,
+      "ebird": "peethr1",
+      "callDesc": "Varied: high thin whistles, short chirps and harsh, guttural scolds.",
+      "songDesc": "Slow whistled notes in one to three phrases.",
+      "soundsUrl": "https://ebird.org/species/peethr1"
+    },
+    {
+      "en": "Red-legged Thrush",
+      "sci": "Turdus ardosiaceus",
+      "family": "Turdidae",
+      "group": "Thrushes & thrashers",
+      "active": true,
+      "ebird": "relthr3",
+      "altSci": [
+        "Turdus plumbeus"
+      ],
+      "callDesc": "Squeaks, chucks and a loud tsee-up.",
+      "songDesc": "Deliberate whistled couplets.",
+      "soundsUrl": "https://ebird.org/species/relthr3"
+    },
+    {
+      "en": "Shiny Cowbird",
+      "sci": "Molothrus bonariensis",
+      "family": "Icteridae",
+      "group": "Blackbirds & orioles",
+      "active": true,
+      "ebird": "shicow",
+      "callDesc": "A fast rattle, a high wavering whistle and a low chuk, much like Brown-headed Cowbird.",
+      "songDesc": "Low gurgles, then a squeaky, rising pe-tsss-tseeeee.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Shiny_Cowbird/sounds"
+    },
+    {
+      "en": "Orange-fronted Parakeet",
+      "sci": "Eupsittula canicularis",
+      "family": "Psittacidae",
+      "group": "Parrots",
+      "active": true,
+      "ebird": "orfpar",
+      "altSci": [
+        "Aratinga canicularis"
+      ],
+      "soundsUrl": "https://ebird.org/species/orfpar"
+    },
+    {
+      "en": "Greater Antillean Grackle",
+      "sci": "Quiscalus niger",
+      "family": "Icteridae",
+      "group": "Blackbirds & orioles",
+      "active": true,
+      "ebird": "gragra1",
+      "callDesc": "Squeaky notes with a rusty-hinge quality, and a harsh chack.",
+      "soundsUrl": "https://ebird.org/species/gragra1"
+    },
+    {
+      "en": "Mangrove Cuckoo",
+      "sci": "Coccyzus minor",
+      "family": "Cuculidae",
+      "group": "Cuckoos",
+      "active": true,
+      "ebird": "mancuc",
+      "callDesc": "An abrupt whip; also a run of clucks or coos.",
+      "songDesc": "A harsh, guttural series of nasal ahrr notes.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Mangrove_Cuckoo/sounds"
+    },
+    {
+      "en": "Bananaquit",
+      "sci": "Coereba flaveola",
+      "family": "Thraupidae",
+      "group": "Tanagers, grassquits & kin",
+      "active": true,
+      "ebird": "banana",
+      "callDesc": "A short, high note repeated every few seconds; sometimes a continuous high twitter.",
+      "songDesc": "Variable; usually a raspy buzz plus a run of high notes.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Bananaquit/sounds"
+    },
+    {
+      "en": "Loggerhead Kingbird",
+      "sci": "Tyrannus caudifasciatus",
+      "family": "Tyrannidae",
+      "group": "Flycatchers & kingbirds",
+      "active": true,
+      "ebird": "logkin",
+      "callDesc": "Assorted trills and chatters.",
+      "soundsUrl": "https://ebird.org/species/logkin"
+    },
+    {
+      "en": "Gray Kingbird",
+      "sci": "Tyrannus dominicensis",
+      "family": "Tyrannidae",
+      "group": "Flycatchers & kingbirds",
+      "active": true,
+      "ebird": "grykin",
+      "callDesc": "A loud, rolling pitirre!, given year-round.",
+      "songDesc": "A dawn song of harsh, rolling, rhythmic chatter, like a longer version of the call.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Gray_Kingbird/sounds"
+    },
+    {
+      "en": "Bronze Mannikin",
+      "sci": "Spermestes cucullata",
+      "family": "Estrildidae",
+      "group": "Munias & waxbills",
+      "active": true,
+      "ebird": "broman1",
+      "altSci": [
+        "Lonchura cucullata"
+      ],
+      "callDesc": "A quick, squeaky djip or djup, sometimes run into a fast twitter.",
+      "soundsUrl": "https://ebird.org/species/broman1"
+    },
+    {
+      "en": "Scaly-breasted Munia",
+      "sci": "Lonchura punctulata",
+      "family": "Estrildidae",
+      "group": "Munias & waxbills",
+      "active": true,
+      "ebird": "nutman",
+      "callDesc": "A loud kit-tee contact note and a penetrating sieuw! from flocks.",
+      "songDesc": "Soft and variable: nasal notes, then whistles, churrs and buzzes.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Scaly-breasted_Munia/sounds"
+    },
+    {
+      "en": "Orange-cheeked Waxbill",
+      "sci": "Estrilda melpoda",
+      "family": "Estrildidae",
+      "group": "Munias & waxbills",
+      "active": true,
+      "ebird": "orcwax",
+      "callDesc": "A high, thin, squeaky zwee and a snappy chi-de-chi.",
+      "songDesc": "A short, clipped series of whistles.",
+      "soundsUrl": "https://ebird.org/species/orcwax"
+    },
+    {
+      "en": "Black-faced Grassquit",
+      "sci": "Melanospiza bicolor",
+      "family": "Thraupidae",
+      "group": "Tanagers, grassquits & kin",
+      "active": true,
+      "ebird": "bkfgra",
+      "altSci": [
+        "Tiaris bicolor"
+      ],
+      "soundsUrl": "https://ebird.org/species/bkfgra"
+    },
+    {
+      "en": "Yellow-faced Grassquit",
+      "sci": "Tiaris olivaceus",
+      "family": "Thraupidae",
+      "group": "Tanagers, grassquits & kin",
+      "active": true,
+      "ebird": "yefgra1",
+      "soundsUrl": "https://ebird.org/species/yefgra1"
+    },
+    {
+      "en": "Common Ground Dove",
+      "sci": "Columbina passerina",
+      "family": "Columbidae",
+      "group": "Doves & pigeons",
+      "active": true,
+      "ebird": "cogdov",
+      "callDesc": "A short, guttural squawk in disputes and courtship.",
+      "songDesc": "A repeated, rising, high-pitched coo (1–13 notes per series), heard all day, year-round.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Common_Ground_Dove/sounds"
+    },
+    {
+      "en": "White-winged Dove",
+      "sci": "Zenaida asiatica",
+      "family": "Columbidae",
+      "group": "Doves & pigeons",
+      "active": true,
+      "ebird": "whwdov",
+      "callDesc": "Short calls from the nest; the female's is softer and more slurred.",
+      "songDesc": "About nine scratchy, hooting coos alternating between a few pitches over 5–6 seconds; the last is often longest.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/White-winged_Dove/sounds"
+    },
+    {
+      "en": "Zenaida Dove",
+      "sci": "Zenaida aurita",
+      "family": "Columbidae",
+      "group": "Doves & pigeons",
+      "active": true,
+      "ebird": "zendov",
+      "soundsUrl": "https://ebird.org/species/zendov"
+    },
+    {
+      "en": "Scaly-naped Pigeon",
+      "sci": "Patagioenas squamosa",
+      "family": "Columbidae",
+      "group": "Doves & pigeons",
+      "active": true,
+      "ebird": "scnpig1",
+      "songDesc": "Low-pitched wooo hooo and wudu-hoo hoooooo.",
+      "soundsUrl": "https://ebird.org/species/scnpig1"
+    },
+    {
+      "en": "White-crowned Pigeon",
+      "sci": "Patagioenas leucocephala",
+      "family": "Columbidae",
+      "group": "Doves & pigeons",
+      "active": true,
+      "ebird": "whcpig2",
+      "callDesc": "Gruff, growling calls.",
+      "songDesc": "A repeated cooing.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/White-crowned_Pigeon/sounds"
+    },
+    {
+      "en": "Cave Swallow",
+      "sci": "Petrochelidon fulva",
+      "family": "Hirundinidae",
+      "group": "Other",
+      "active": true,
+      "ebird": "cavswa",
+      "callDesc": "A high zreet, repeated and chattered in flight.",
+      "songDesc": "About 6 seconds of squeaks, warbles, gurgles and knocks.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Cave_Swallow/sounds"
+    },
+    {
+      "en": "Red-tailed Hawk",
+      "sci": "Buteo jamaicensis",
+      "family": "Accipitridae",
+      "group": "Other",
+      "active": true,
+      "ebird": "rethaw",
+      "callDesc": "A hoarse, screaming kee-eeeee-arr lasting 2–3 seconds, usually while soaring; a shrill chwirk in courtship.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Red-tailed_Hawk/sounds"
+    },
+    {
+      "en": "Monk Parakeet",
+      "sci": "Myiopsitta monachus",
+      "family": "Psittacidae",
+      "group": "Parrots",
+      "active": true,
+      "ebird": "monpar",
+      "callDesc": "Very noisy: a chatter of short notes when perched, and loud squawking from flocks in flight.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Monk_Parakeet/sounds"
+    },
+    {
+      "en": "White-winged Parakeet",
+      "sci": "Brotogeris versicolurus",
+      "family": "Psittacidae",
+      "group": "Parrots",
+      "active": true,
+      "ebird": "whwpar",
+      "callDesc": "Harsh, high-pitched calls.",
+      "soundsUrl": "https://ebird.org/species/whwpar"
+    }
+  ],
+  "confusionGroups": [
+    {
+      "name": "Coos",
+      "species": [
+        "Columbina passerina",
+        "Zenaida asiatica",
+        "Zenaida aurita",
+        "Patagioenas squamosa",
+        "Patagioenas leucocephala"
+      ]
+    },
+    {
+      "name": "Parrot screeches",
+      "species": [
+        "Amazona vittata",
+        "Eupsittula canicularis",
+        "Myiopsitta monachus",
+        "Brotogeris versicolurus"
+      ]
+    },
+    {
+      "name": "Kingbird & flycatcher chatter",
+      "species": [
+        "Tyrannus dominicensis",
+        "Tyrannus caudifasciatus",
+        "Myiarchus antillarum"
+      ]
+    },
+    {
+      "name": "Cuckoo rattles",
+      "species": [
+        "Coccyzus vieilloti",
+        "Coccyzus minor"
+      ]
+    },
+    {
+      "name": "Hummingbird chips",
+      "species": [
+        "Riccordia maugaeus",
+        "Anthracothorax viridis",
+        "Anthracothorax aurulentus"
+      ]
+    },
+    {
+      "name": "Tiny seedeater chips",
+      "species": [
+        "Coereba flaveola",
+        "Melanospiza bicolor",
+        "Tiaris olivaceus",
+        "Spermestes cucullata",
+        "Lonchura punctulata",
+        "Estrilda melpoda"
+      ]
+    },
+    {
+      "name": "Forest squeaks & whistles",
+      "species": [
+        "Spindalis portoricensis",
+        "Nesospingus speculiferus",
+        "Melopyrrha portoricensis",
+        "Chlorophonia sclateri",
+        "Setophaga angelae",
+        "Todus mexicanus"
+      ]
+    },
+    {
+      "name": "Chucks, squawks & scolds",
+      "species": [
+        "Margarops fuscatus",
+        "Turdus ardosiaceus",
+        "Quiscalus niger",
+        "Molothrus bonariensis",
+        "Icterus portoricensis",
+        "Melanerpes portoricensis"
+      ]
+    }
+  ]
+}
