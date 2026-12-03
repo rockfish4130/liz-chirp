@@ -8,7 +8,7 @@ import {
   eligibleRecordings,
   photoFor,
   summary,
-} from './quiz-core.js';
+} from './quiz-core.js?v=dev';
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -379,7 +379,7 @@ function showDetail(sp, rec, play) {
       ${escapeHtml(rec.loc)}${rec.cnt ? ', ' + escapeHtml(rec.cnt) : ''}${rec.date ? ' · ' + escapeHtml(rec.date) : ''}<br>
       <a href="${escapeAttr(rec.url)}" target="_blank" rel="noopener">XC${escapeHtml(String(rec.id))}</a>
       by ${escapeHtml(rec.rec)}${lic ? ` · <a href="${escapeAttr(rec.lic)}" target="_blank" rel="noopener">${lic}</a>` : ''}
-      ${clipsFor(sp).length > 1 ? `· <button class="link" id="anotherClip">Hear a different ${escapeHtml(sp.en)} clip</button>` : ''}`;
+      ${clipsFor(sp).length > 1 ? `<div><button class="secondary" id="anotherClip">↻ Hear a different ${escapeHtml(sp.en)} clip</button></div>` : ''}`;
     $('anotherClip')?.addEventListener('click', () => sampleOf(sp, true));
   }
   if (rec && play) {

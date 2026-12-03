@@ -1,4 +1,4 @@
-import { REPO } from './config.js';
+import { REPO } from './config.js?v=dev';
 
 const $ = (id) => document.getElementById(id);
 const API = `https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
