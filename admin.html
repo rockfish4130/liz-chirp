@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liz Chirp · Admin</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div>
+        <h1>Liz Chirp admin</h1>
+        <p class="sub">Target species, sound-alike groups, and recording downloads</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="icon-btn" href="./">← Quiz</a>
+    </div>
+  </header>
+
+  <main class="admin">
+    <section class="panel" id="authPanel">
+      <h2>Sign in</h2>
+      <p class="muted">Changes are saved straight to the GitHub repo, so editing needs a GitHub token.
+        Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>
+        for only the <b id="repoName"></b> repo with <b>Contents: Read and write</b> and <b>Actions: Read and write</b>.
+        It stays in this browser only.</p>
+      <div class="row">
+        <input type="password" id="tokenInput" placeholder="github_pat_…" autocomplete="off">
+        <button class="primary" id="saveToken">Sign in</button>
+        <button class="link" id="signOut" hidden>Sign out</button>
+      </div>
+      <p class="muted" id="authStatus"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Recordings</h2>
+        <button class="primary" id="refreshBtn" disabled>Refresh recordings</button>
+      </div>
+      <p class="muted" id="recStatus">Loading…</p>
+      <p class="muted" id="runStatus"></p>
+      <details>
+        <summary>Download settings</summary>
+        <div class="grid3">
+          <label>Home region <input id="regionName"></label>
+          <label>Latitude <input id="regionLat" type="number" step="0.01"></label>
+          <label>Longitude <input id="regionLon" type="number" step="0.01"></label>
+          <label>Calls per species <input id="callsPer" type="number" min="1" max="40"></label>
+          <label>Songs per species <input id="songsPer" type="number" min="0" max="40"></label>
+          <label>Max clip length (sec) <input id="maxLen" type="number" min="5" max="300"></label>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Species <span class="count" id="speciesCount"></span></h2>
+        <input id="filter" placeholder="Filter…" class="filter">
+      </div>
+      <table class="species" id="speciesTable"></table>
+
+      <details class="add">
+        <summary>Add species</summary>
+        <div class="grid3">
+          <label>English name <input id="addEn" placeholder="Song Sparrow"></label>
+          <label>Scientific name <input id="addSci" placeholder="Melospiza melodia"></label>
+          <label>Group <input id="addGroup" list="groupOptions" placeholder="Sparrows"></label>
+          <label>Family (optional) <input id="addFamily" list="familyOptions" placeholder="Passerellidae"></label>
+        </div>
+        <button class="primary" id="addBtn">Add</button>
+      </details>
+
+      <details class="add">
+        <summary>Paste a list</summary>
+        <p class="muted">One bird per line: <code>English name, Scientific name, Group, Family</code>. Group and family are optional. Birds already on the list are updated, not duplicated.</p>
+        <textarea id="bulkText" rows="8" placeholder="Song Sparrow, Melospiza melodia, Sparrows, Passerellidae"></textarea>
+        <label class="inline"><input type="checkbox" id="bulkReplace"> Turn off every bird not in this list</label>
+        <button class="primary" id="bulkBtn">Add list</button>
+      </details>
+      <datalist id="groupOptions"></datalist>
+      <datalist id="familyOptions"></datalist>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Sound-alike groups</h2>
+        <button class="icon-btn" id="addGroupBtn">New group</button>
+      </div>
+      <p class="muted">Used on Hard: birds in the same group show up as each other's wrong answers.</p>
+      <div id="confusionList"></div>
+    </section>
+
+    <div class="savebar" id="saveBar" hidden>
+      <span id="dirtyLabel">Unsaved changes</span>
+      <button class="link" id="discardBtn">Discard</button>
+      <button class="primary" id="saveBtn">Save to GitHub</button>
+    </div>
+  </main>
+
+  <script type="module" src="assets/admin.js"></script>
+</body>
+</html>

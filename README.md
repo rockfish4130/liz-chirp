@@ -1,0 +1,46 @@
+# Liz Chirp
+
+Audio flashcards for bird calls. A clip plays, you pick the species from a short list, and the wrong answers get more confusable as the difficulty goes up.
+
+**Live site:** https://rockfish4130.github.io/liz-chirp/ · **Admin:** https://rockfish4130.github.io/liz-chirp/admin.html
+
+## How it works
+
+- `data/species.json` holds the target species, their groups/families, the home region and the hand-made sound-alike groups. The admin page edits this file through the GitHub API.
+- `scripts/fetch-recordings.mjs` asks the [xeno-canto API v3](https://xeno-canto.org/explore/api) for each species, keeps good-quality short clips (favouring winter recordings near home for calls) and writes `data/recordings.json`. Audio streams from xeno-canto; nothing is mirrored here.
+- `.github/workflows/update-and-deploy.yml` re-runs the download whenever the species list changes, on demand from the admin page, and monthly, then publishes the site to GitHub Pages.
+
+## Quiz settings
+
+| Setting | Default | Options |
+| --- | --- | --- |
+| Difficulty | Medium | Easy (random wrong answers), Medium (same family/group), Hard (sound-alike groups, then genus, then family) |
+| Sound type | Calls | Calls, Songs, Both |
+| Season | Winter (Nov–Feb) | Winter, Any time |
+| Recorded | Within ~600 mi of home | Near home, Anywhere in US |
+| Answer choices | 4 | 3–6 |
+| Bird groups | All | Any subset |
+| Ask about misses more often | On | |
+| Autoplay | On | |
+| Spectrogram after answering | On | |
+
+Progress is stored per browser. Keys: Space plays/replays, 1–6 answers, Enter goes to the next bird.
+
+## One-time setup
+
+1. **xeno-canto key:** repo Settings → Secrets and variables → Actions → New repository secret named `XC_API_KEY` (the key from your xeno-canto account page). Never commit it.
+2. **Pages:** Settings → Pages → Source: *GitHub Actions*.
+3. **Admin token:** create a fine-grained GitHub token for this repo only with *Contents* and *Actions* read/write, and paste it into the admin page. It's stored only in that browser.
+
+## Licensing
+
+Recordings belong to their recordists and carry the Creative Commons licence shown on each answer (mostly non-commercial). Keep this a free, non-commercial project and keep the credits visible.
+
+## Local development
+
+```sh
+python3 -m http.server 8000   # then open http://localhost:8000
+XC_API_KEY=... node scripts/fetch-recordings.mjs            # all species
+XC_API_KEY=... node scripts/fetch-recordings.mjs "Melospiza melodia"   # just one
+npm test
+```

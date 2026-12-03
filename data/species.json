@@ -1,0 +1,109 @@
+{
+  "region": {
+    "name": "Central Texas",
+    "lat": 30.27,
+    "lon": -97.74
+  },
+  "fetch": {
+    "callsPerSpecies": 12,
+    "songsPerSpecies": 6,
+    "maxLengthSec": 45
+  },
+  "species": [
+    { "en": "Chipping Sparrow", "sci": "Spizella passerina", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "Field Sparrow", "sci": "Spizella pusilla", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "Vesper Sparrow", "sci": "Pooecetes gramineus", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "Savannah Sparrow", "sci": "Passerculus sandwichensis", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "Grasshopper Sparrow", "sci": "Ammodramus savannarum", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "LeConte's Sparrow", "sci": "Ammospiza leconteii", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "Lincoln's Sparrow", "sci": "Melospiza lincolnii", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "Song Sparrow", "sci": "Melospiza melodia", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "Swamp Sparrow", "sci": "Melospiza georgiana", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "Fox Sparrow", "sci": "Passerella iliaca", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "White-crowned Sparrow", "sci": "Zonotrichia leucophrys", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "White-throated Sparrow", "sci": "Zonotrichia albicollis", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "Harris's Sparrow", "sci": "Zonotrichia querula", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "Dark-eyed Junco", "sci": "Junco hyemalis", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "Spotted Towhee", "sci": "Pipilo maculatus", "family": "Passerellidae", "group": "Sparrows", "active": true },
+    { "en": "Rufous-crowned Sparrow", "sci": "Aimophila ruficeps", "family": "Passerellidae", "group": "Sparrows", "active": true },
+
+    { "en": "Orange-crowned Warbler", "sci": "Leiothlypis celata", "family": "Parulidae", "group": "Warblers", "active": true },
+    { "en": "Yellow-rumped Warbler", "sci": "Setophaga coronata", "family": "Parulidae", "group": "Warblers", "active": true },
+    { "en": "Pine Warbler", "sci": "Setophaga pinus", "family": "Parulidae", "group": "Warblers", "active": true },
+    { "en": "Common Yellowthroat", "sci": "Geothlypis trichas", "family": "Parulidae", "group": "Warblers", "active": true },
+    { "en": "Black-and-white Warbler", "sci": "Mniotilta varia", "family": "Parulidae", "group": "Warblers", "active": true },
+
+    { "en": "Ruby-crowned Kinglet", "sci": "Corthylio calendula", "family": "Regulidae", "group": "Kinglets & gnatcatchers", "active": true },
+    { "en": "Golden-crowned Kinglet", "sci": "Regulus satrapa", "family": "Regulidae", "group": "Kinglets & gnatcatchers", "active": true },
+    { "en": "Blue-gray Gnatcatcher", "sci": "Polioptila caerulea", "family": "Polioptilidae", "group": "Kinglets & gnatcatchers", "active": true },
+
+    { "en": "American Goldfinch", "sci": "Spinus tristis", "family": "Fringillidae", "group": "Finches & pipits", "active": true },
+    { "en": "Lesser Goldfinch", "sci": "Spinus psaltria", "family": "Fringillidae", "group": "Finches & pipits", "active": true },
+    { "en": "Pine Siskin", "sci": "Spinus pinus", "family": "Fringillidae", "group": "Finches & pipits", "active": true },
+    { "en": "House Finch", "sci": "Haemorhous mexicanus", "family": "Fringillidae", "group": "Finches & pipits", "active": true },
+    { "en": "American Pipit", "sci": "Anthus rubescens", "family": "Motacillidae", "group": "Finches & pipits", "active": true },
+    { "en": "Cedar Waxwing", "sci": "Bombycilla cedrorum", "family": "Bombycillidae", "group": "Finches & pipits", "active": true },
+
+    { "en": "Hermit Thrush", "sci": "Catharus guttatus", "family": "Turdidae", "group": "Thrushes & mimids", "active": true },
+    { "en": "American Robin", "sci": "Turdus migratorius", "family": "Turdidae", "group": "Thrushes & mimids", "active": true },
+    { "en": "Eastern Bluebird", "sci": "Sialia sialis", "family": "Turdidae", "group": "Thrushes & mimids", "active": true },
+    { "en": "Brown Thrasher", "sci": "Toxostoma rufum", "family": "Mimidae", "group": "Thrushes & mimids", "active": true },
+
+    { "en": "Carolina Wren", "sci": "Thryothorus ludovicianus", "family": "Troglodytidae", "group": "Wrens & tits", "active": true },
+    { "en": "Bewick's Wren", "sci": "Thryomanes bewickii", "family": "Troglodytidae", "group": "Wrens & tits", "active": true },
+    { "en": "House Wren", "sci": "Troglodytes aedon", "family": "Troglodytidae", "group": "Wrens & tits", "active": true },
+    { "en": "Carolina Chickadee", "sci": "Poecile carolinensis", "family": "Paridae", "group": "Wrens & tits", "active": true },
+    { "en": "Black-crested Titmouse", "sci": "Baeolophus atricristatus", "family": "Paridae", "group": "Wrens & tits", "active": true },
+    { "en": "Brown Creeper", "sci": "Certhia americana", "family": "Certhiidae", "group": "Wrens & tits", "active": true },
+
+    { "en": "Yellow-bellied Sapsucker", "sci": "Sphyrapicus varius", "family": "Picidae", "group": "Woodpeckers", "active": true },
+    { "en": "Downy Woodpecker", "sci": "Dryobates pubescens", "family": "Picidae", "group": "Woodpeckers", "active": true },
+    { "en": "Ladder-backed Woodpecker", "sci": "Dryobates scalaris", "family": "Picidae", "group": "Woodpeckers", "active": true },
+
+    { "en": "Northern Cardinal", "sci": "Cardinalis cardinalis", "family": "Cardinalidae", "group": "Other songbirds", "active": true },
+    { "en": "Eastern Phoebe", "sci": "Sayornis phoebe", "family": "Tyrannidae", "group": "Other songbirds", "active": true },
+    { "en": "Red-winged Blackbird", "sci": "Agelaius phoeniceus", "family": "Icteridae", "group": "Other songbirds", "active": true }
+  ],
+  "confusionGroups": [
+    {
+      "name": "Chimp / chep notes",
+      "species": ["Melospiza melodia", "Melospiza lincolnii", "Melospiza georgiana", "Passerella iliaca", "Pipilo maculatus"]
+    },
+    {
+      "name": "Pink / tink notes",
+      "species": ["Zonotrichia albicollis", "Zonotrichia leucophrys", "Zonotrichia querula", "Cardinalis cardinalis"]
+    },
+    {
+      "name": "Warbler chips",
+      "species": ["Setophaga coronata", "Leiothlypis celata", "Setophaga pinus", "Geothlypis trichas", "Mniotilta varia"]
+    },
+    {
+      "name": "Thin high tsips",
+      "species": ["Passerculus sandwichensis", "Pooecetes gramineus", "Ammodramus savannarum", "Ammospiza leconteii", "Spizella pusilla", "Spizella passerina", "Aimophila ruficeps"]
+    },
+    {
+      "name": "Very high lisps",
+      "species": ["Regulus satrapa", "Certhia americana", "Bombycilla cedrorum"]
+    },
+    {
+      "name": "Ticks & smacks",
+      "species": ["Junco hyemalis", "Spizella passerina", "Spizella pusilla", "Corthylio calendula"]
+    },
+    {
+      "name": "Scolds & chatters",
+      "species": ["Corthylio calendula", "Polioptila caerulea", "Thryothorus ludovicianus", "Thryomanes bewickii", "Troglodytes aedon", "Poecile carolinensis", "Baeolophus atricristatus"]
+    },
+    {
+      "name": "Flight calls",
+      "species": ["Spinus tristis", "Spinus psaltria", "Spinus pinus", "Haemorhous mexicanus", "Anthus rubescens", "Sialia sialis"]
+    },
+    {
+      "name": "Chucks & chuks",
+      "species": ["Catharus guttatus", "Turdus migratorius", "Toxostoma rufum", "Agelaius phoeniceus"]
+    },
+    {
+      "name": "Piks & chips",
+      "species": ["Dryobates pubescens", "Dryobates scalaris", "Sayornis phoebe", "Sphyrapicus varius"]
+    }
+  ]
+}

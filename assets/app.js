@@ -1,0 +1,349 @@
+import {
+  DEFAULT_SETTINGS,
+  speciesGroups,
+  nextQuestion,
+  summary,
+} from './quiz-core.js';
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch {
+      return fallback;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {}
+  },
+};
+
+const DIFFICULTY_HELP = {
+  easy: 'Wrong answers are random birds from your list.',
+  medium: 'Wrong answers come from the same family or group.',
+  hard: 'Wrong answers are sound-alikes, then same genus and family.',
+};
+
+let config = null;
+let recordings = [];
+let settings = { ...DEFAULT_SETTINGS, ...store.get('lc.settings', {}) };
+let stats = store.get('lc.stats', {});
+const session = { answered: 0, correct: 0 };
+const history = { recentSpecies: [], recentRecordings: [] };
+let current = null;
+let answered = false;
+
+const audio = $('audio');
+
+async function load() {
+  const bust = `?v=${Date.now()}`;
+  const [cfgRes, recRes] = await Promise.all([fetch(`data/species.json${bust}`), fetch(`data/recordings.json${bust}`)]);
+  config = await cfgRes.json();
+  const recData = recRes.ok ? await recRes.json() : { recordings: [] };
+  recordings = recData.recordings || [];
+  const km = settings.nearKm;
+  $('regionLabel').textContent = `${config.region?.name || 'Home'} · bird call flashcards`;
+  $('nearBtn').textContent = `Within ~${Math.round(km * 0.621 / 50) * 50} mi`;
+  buildGroupList();
+  syncSettingsUI();
+  next();
+}
+
+/* ---------- Settings UI ---------- */
+
+function saveSettings() {
+  store.set('lc.settings', settings);
+  syncSettingsUI();
+}
+
+function syncSettingsUI() {
+  document.querySelectorAll('.seg').forEach((seg) => {
+    const key = seg.dataset.setting;
+    seg.querySelectorAll('button').forEach((b) => {
+      b.classList.toggle('on', String(settings[key]) === b.dataset.value);
+    });
+  });
+  document.querySelectorAll('[data-toggle]').forEach((el) => {
+    el.checked = !!settings[el.dataset.toggle];
+  });
+  const groups = speciesGroups(config);
+  document.querySelectorAll('#groupList input').forEach((el) => {
+    el.checked = !settings.groups || settings.groups.includes(el.value);
+  });
+  $('difficultyHelp').textContent = DIFFICULTY_HELP[settings.difficulty];
+  const s = summary(config, recordings, settings);
+  const text = `${s.species} of ${s.poolSize} species · ${s.recordings} clips match`;
+  $('poolSummary').textContent = text;
+  $('filterSummary').textContent = `${cap(settings.difficulty)} · ${cap(settings.soundType)} · ${settings.season === 'winter' ? 'Winter' : 'Any season'} · ${text}`;
+  void groups;
+}
+
+function cap(s) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function buildGroupList() {
+  const wrap = $('groupList');
+  wrap.innerHTML = '';
+  for (const g of speciesGroups(config)) {
+    const label = document.createElement('label');
+    label.className = 'chip';
+    label.innerHTML = `<input type="checkbox" value="${escapeAttr(g)}"> <span>${escapeHtml(g)}</span>`;
+    wrap.appendChild(label);
+  }
+  wrap.addEventListener('change', () => {
+    const all = [...wrap.querySelectorAll('input')];
+    const on = all.filter((i) => i.checked).map((i) => i.value);
+    settings.groups = on.length === all.length ? null : on;
+    saveSettings();
+    next();
+  });
+}
+
+document.querySelectorAll('.seg').forEach((seg) => {
+  seg.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    e.preventDefault();
+    const key = seg.dataset.setting;
+    settings[key] = key === 'choices' ? Number(btn.dataset.value) : btn.dataset.value;
+    saveSettings();
+    next();
+  });
+});
+
+document.querySelectorAll('[data-toggle]').forEach((el) => {
+  el.addEventListener('change', () => {
+    settings[el.dataset.toggle] = el.checked;
+    saveSettings();
+  });
+});
+
+$('resetSettings').addEventListener('click', () => {
+  settings = { ...DEFAULT_SETTINGS };
+  saveSettings();
+  next();
+});
+
+/* ---------- Drawers ---------- */
+
+function openDrawer(id) {
+  closeDrawers();
+  $(id).hidden = false;
+  $('scrim').hidden = false;
+  if (id === 'progressDrawer') renderStats();
+}
+function closeDrawers() {
+  document.querySelectorAll('.drawer').forEach((d) => (d.hidden = true));
+  $('scrim').hidden = true;
+}
+$('settingsBtn').addEventListener('click', () => openDrawer('settingsDrawer'));
+$('progressBtn').addEventListener('click', () => openDrawer('progressDrawer'));
+$('scrim').addEventListener('click', closeDrawers);
+document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeDrawers));
+
+function renderStats() {
+  const rows = config.species
+    .filter((s) => stats[s.sci]?.seen)
+    .map((s) => ({ s, st: stats[s.sci], pct: stats[s.sci].correct / stats[s.sci].seen }))
+    .sort((a, b) => a.pct - b.pct || b.st.seen - a.st.seen);
+  const table = $('statsTable');
+  if (!rows.length) {
+    table.innerHTML = '<tr><td class="muted">Nothing yet. Go listen to some birds.</td></tr>';
+    return;
+  }
+  table.innerHTML =
+    '<tr><th>Species</th><th>Right</th><th></th></tr>' +
+    rows
+      .map(
+        ({ s, st, pct }) => `<tr>
+          <td>${escapeHtml(s.en)}<div class="mixed">${topConfusions(s.sci)}</div></td>
+          <td>${st.correct}/${st.seen}</td>
+          <td><div class="bar"><span style="width:${Math.round(pct * 100)}%"></span></div></td>
+        </tr>`
+      )
+      .join('');
+}
+
+function topConfusions(sci) {
+  const conf = stats[sci]?.confusedWith || {};
+  const list = Object.entries(conf).sort((a, b) => b[1] - a[1]).slice(0, 2);
+  if (!list.length) return '';
+  const name = (k) => config.species.find((s) => s.sci === k)?.en || k;
+  return 'Mixed up with ' + list.map(([k, n]) => `${escapeHtml(name(k))} (${n})`).join(', ');
+}
+
+$('resetStats').addEventListener('click', () => {
+  if (!window.confirm('Reset all progress saved in this browser?')) return;
+  stats = {};
+  store.set('lc.stats', stats);
+  renderStats();
+});
+
+/* ---------- Quiz flow ---------- */
+
+function next() {
+  answered = false;
+  audio.pause();
+  $('reveal').hidden = true;
+  $('sono').hidden = true;
+  current = nextQuestion(config, recordings, settings, stats, history);
+  const choices = $('choices');
+  choices.innerHTML = '';
+  if (!current) {
+    $('empty').hidden = false;
+    $('empty').innerHTML = recordings.length
+      ? 'No recordings match these settings. Try <b>Any time</b>, <b>Anywhere in US</b>, or turn on more bird groups.'
+      : 'No recordings have been downloaded yet. Open the <a href="admin.html">admin page</a> and run “Refresh recordings”.';
+    document.querySelector('.player').classList.add('disabled');
+    return;
+  }
+  $('empty').hidden = true;
+  document.querySelector('.player').classList.remove('disabled');
+
+  current.options.forEach((sp, i) => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.innerHTML = `<span class="key">${i + 1}</span><span class="name">${escapeHtml(sp.en)}</span><span class="sci">${escapeHtml(sp.sci)}</span>`;
+    b.addEventListener('click', () => answer(sp, b));
+    choices.appendChild(b);
+  });
+
+  history.recentSpecies.push(current.answer.sci);
+  history.recentRecordings.push(current.recording.id);
+  history.recentSpecies = history.recentSpecies.slice(-6);
+  history.recentRecordings = history.recentRecordings.slice(-40);
+
+  audio.src = current.recording.file;
+  $('progressFill').style.width = '0%';
+  $('timeLabel').textContent = '0:00';
+  if (settings.autoplay && hasInteracted) play();
+}
+
+let hasInteracted = false;
+
+function play() {
+  if (!current) return;
+  hasInteracted = true;
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+}
+
+function togglePlay() {
+  if (!current) return;
+  if (audio.paused) {
+    hasInteracted = true;
+    if (audio.ended) audio.currentTime = 0;
+    audio.play().catch(() => {});
+  } else {
+    audio.pause();
+  }
+}
+
+$('playBtn').addEventListener('click', togglePlay);
+audio.addEventListener('play', () => $('playBtn').classList.add('playing'));
+audio.addEventListener('pause', () => $('playBtn').classList.remove('playing'));
+audio.addEventListener('ended', () => $('playBtn').classList.remove('playing'));
+audio.addEventListener('timeupdate', () => {
+  const d = audio.duration || current?.recording.len || 1;
+  $('progressFill').style.width = `${Math.min(100, (audio.currentTime / d) * 100)}%`;
+  $('timeLabel').textContent = `${fmt(audio.currentTime)} / ${fmt(d)}`;
+});
+audio.addEventListener('error', () => {
+  $('timeLabel').textContent = 'Could not load this clip. Skipping…';
+  setTimeout(() => !answered && next(), 1500);
+});
+
+document.querySelector('.progress-track').addEventListener('click', (e) => {
+  if (!audio.duration) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
+});
+
+function fmt(t) {
+  if (!Number.isFinite(t)) return '0:00';
+  return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+}
+
+function answer(sp, btn) {
+  if (answered || !current) return;
+  answered = true;
+  const correct = sp.sci === current.answer.sci;
+  session.answered++;
+  if (correct) session.correct++;
+  $('score').textContent = `${session.correct} / ${session.answered}`;
+
+  const st = (stats[current.answer.sci] ||= { seen: 0, correct: 0 });
+  st.seen++;
+  if (correct) st.correct++;
+  else {
+    st.confusedWith ||= {};
+    st.confusedWith[sp.sci] = (st.confusedWith[sp.sci] || 0) + 1;
+  }
+  store.set('lc.stats', stats);
+
+  document.querySelectorAll('.choice').forEach((b, i) => {
+    const opt = current.options[i];
+    b.disabled = true;
+    if (opt.sci === current.answer.sci) b.classList.add('right');
+    else if (b === btn) b.classList.add('wrong');
+  });
+
+  const r = current.recording;
+  $('verdict').innerHTML = correct
+    ? `<span class="ok">Yes.</span> ${escapeHtml(current.answer.en)}`
+    : `<span class="no">No.</span> That was ${escapeHtml(current.answer.en)}`;
+  if (settings.showSpectrogram && r.sono) {
+    $('sono').src = r.sono;
+    $('sono').hidden = false;
+  }
+  const lic = licenseLabel(r.lic);
+  $('recInfo').innerHTML = `
+    <span class="tag">${escapeHtml(r.type || r.kind)}</span>
+    ${escapeHtml(r.loc)}${r.cnt ? ', ' + escapeHtml(r.cnt) : ''}${r.date ? ' · ' + escapeHtml(r.date) : ''}<br>
+    <a href="${escapeAttr(r.url)}" target="_blank" rel="noopener">XC${escapeHtml(String(r.id))}</a>
+    by ${escapeHtml(r.rec)}${lic ? ` · <a href="${escapeAttr(r.lic)}" target="_blank" rel="noopener">${lic}</a>` : ''}`;
+  $('reveal').hidden = false;
+  $('nextBtn').focus({ preventScroll: true });
+}
+
+function licenseLabel(url) {
+  const m = String(url || '').match(/licenses\/([a-z-]+)\/([\d.]+)/i);
+  return m ? `CC ${m[1].toUpperCase()} ${m[2]}` : '';
+}
+
+$('nextBtn').addEventListener('click', next);
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('input, textarea, select')) return;
+  if (!$('settingsDrawer').hidden || !$('progressDrawer').hidden) {
+    if (e.key === 'Escape') closeDrawers();
+    return;
+  }
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (answered) play();
+    else togglePlay();
+  } else if (/^[1-6]$/.test(e.key) && current && !answered) {
+    const i = Number(e.key) - 1;
+    const btn = document.querySelectorAll('.choice')[i];
+    if (btn) answer(current.options[i], btn);
+  } else if (e.key === 'Enter' && answered) {
+    e.preventDefault();
+    next();
+  }
+});
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+const escapeAttr = escapeHtml;
+
+load().catch((err) => {
+  $('empty').hidden = false;
+  $('empty').textContent = `Could not load data: ${err.message}`;
+});

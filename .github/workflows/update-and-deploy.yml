@@ -1,0 +1,95 @@
+name: Update recordings and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      refetch:
+        description: Re-download recordings from xeno-canto
+        type: boolean
+        default: true
+  schedule:
+    # Monthly refresh so new recordings rotate in.
+    - cron: '17 9 1 * *'
+
+concurrency:
+  group: update-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Decide whether to re-download
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          REFETCH: ${{ inputs.refetch }}
+          HAS_KEY: ${{ secrets.XC_API_KEY != '' }}
+        run: |
+          run=false
+          if [ "$EVENT" = "schedule" ]; then run=true; fi
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$REFETCH" = "true" ]; then run=true; fi
+          if [ "$EVENT" = "push" ] && git diff --name-only HEAD^ HEAD 2>/dev/null | grep -qE '^(data/species.json|scripts/fetch-recordings.mjs)$'; then run=true; fi
+          if [ "$run" = "true" ] && [ "$HAS_KEY" != "true" ]; then
+            echo "::warning::XC_API_KEY secret is not set, skipping the recording download."
+            run=false
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.decide.outputs.run == 'true'
+        with:
+          node-version: 20
+
+      - name: Download recordings from xeno-canto
+        if: steps.decide.outputs.run == 'true'
+        env:
+          XC_API_KEY: ${{ secrets.XC_API_KEY }}
+        run: node scripts/fetch-recordings.mjs
+
+      - name: Commit recordings.json
+        if: steps.decide.outputs.run == 'true'
+        run: |
+          if git diff --quiet -- data/recordings.json; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "liz-chirp-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/recordings.json
+          git commit -m "Refresh recordings from xeno-canto"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - name: Build site folder
+        run: |
+          mkdir _site
+          cp -r index.html admin.html assets data _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
