@@ -238,7 +238,7 @@ function next() {
       ? `<img class="ph" src="${escapeAttr(ph.thumb)}" alt="" loading="lazy" title="${escapeAttr(ph.credit)}">`
       : '<span class="ph none"></span>';
     b.innerHTML = `<span class="key">${i + 1}</span>${img}<span class="name">${escapeHtml(sp.en)}</span><span class="sci">${escapeHtml(sp.sci)}</span><span class="listen" aria-hidden="true">▶ listen</span>`;
-    b.addEventListener('click', () => (answered ? sampleOf(sp, b) : answer(sp, b)));
+    b.addEventListener('click', () => (answered ? sampleOf(sp) : answer(sp, b)));
     choices.appendChild(b);
   });
 
@@ -322,21 +322,11 @@ function answer(sp, btn) {
     else if (b === btn) b.classList.add('wrong');
   });
 
-  const r = current.recording;
   $('verdict').innerHTML = correct
     ? `<span class="ok">Yes.</span> ${escapeHtml(current.answer.en)}`
     : `<span class="no">No.</span> That was ${escapeHtml(current.answer.en)}`;
-  $('describe').innerHTML = describe(current.answer, r.kind, 'answer') + (correct ? '' : describe(sp, r.kind, 'picked'));
-  if (settings.showSpectrogram && r.sono) {
-    $('sono').src = r.sono;
-    $('sono').hidden = false;
-  }
-  const lic = licenseLabel(r.lic);
-  $('recInfo').innerHTML = `
-    <span class="tag">${escapeHtml(r.type || r.kind)}</span>
-    ${escapeHtml(r.loc)}${r.cnt ? ', ' + escapeHtml(r.cnt) : ''}${r.date ? ' · ' + escapeHtml(r.date) : ''}<br>
-    <a href="${escapeAttr(r.url)}" target="_blank" rel="noopener">XC${escapeHtml(String(r.id))}</a>
-    by ${escapeHtml(r.rec)}${lic ? ` · <a href="${escapeAttr(r.lic)}" target="_blank" rel="noopener">${lic}</a>` : ''}`;
+  current.picked = sp;
+  showDetail(current.answer, current.recording, false);
   const credits = current.photos
     .map((ph, i) => (ph ? `<a href="${escapeAttr(ph.obs)}" target="_blank" rel="noopener">${escapeHtml(current.options[i].en)}</a>: ${escapeHtml(ph.credit)}` : ''))
     .filter(Boolean);
@@ -347,19 +337,59 @@ function answer(sp, btn) {
   $('nextBtn').focus({ preventScroll: true });
 }
 
-/** After answering, tapping a bird plays one of its clips so you can compare. */
-function sampleOf(sp, btn) {
-  const pool = eligibleRecordings(config, recordings, settings).get(sp.sci) || recordings.filter((r) => r.sci === sp.sci && (settings.soundType !== 'calls' || r.kind !== 'song'));
-  if (!pool.length) {
-    btn.querySelector('.listen').textContent = 'no clip';
-    return;
+function clipsFor(sp) {
+  const eligible = eligibleRecordings(config, recordings, settings).get(sp.sci);
+  if (eligible?.length) return eligible;
+  // Fall back to any clip of the right sound type, then any clip at all.
+  const typed = recordings.filter((r) => r.sci === sp.sci && !(settings.soundType === 'calls' && r.kind === 'song') && !(settings.soundType === 'songs' && r.kind === 'call'));
+  return typed.length ? typed : recordings.filter((r) => r.sci === sp.sci);
+}
+
+/** Show description, spectrogram and recording details for any of the options. */
+function showDetail(sp, rec, play) {
+  current.viewing = { sp, rec };
+  document.querySelectorAll('.choice').forEach((b, i) => b.classList.toggle('viewing', current.options[i].sci === sp.sci));
+  const isAnswer = sp.sci === current.answer.sci;
+  const isPick = current.picked && sp.sci === current.picked.sci && !isAnswer;
+  const badge = isAnswer ? '<span class="badge ok">mystery bird</span>' : isPick ? '<span class="badge no">your pick</span>' : '';
+  $('describe').innerHTML = describe(sp, rec?.kind, isPick ? 'picked' : isAnswer ? 'answer' : 'other', badge);
+  if (rec && settings.showSpectrogram && rec.sono) {
+    $('sono').src = rec.sono;
+    $('sono').hidden = false;
+  } else {
+    $('sono').hidden = true;
   }
-  const r = pool[Math.floor(Math.random() * pool.length)];
-  document.querySelectorAll('.choice').forEach((b) => b.classList.remove('sampling'));
-  btn.classList.add('sampling');
-  audio.src = r.file;
-  audio.currentTime = 0;
-  audio.play().catch(() => {});
+  if (!rec) {
+    $('recInfo').innerHTML = '<span class="muted">No clips downloaded for this bird yet.</span>';
+  } else {
+    const lic = licenseLabel(rec.lic);
+    const isMystery = isAnswer && rec.id === current.recording.id;
+    $('recInfo').innerHTML = `
+      <span class="tag">${escapeHtml(rec.type || rec.kind)}</span>${isMystery ? '<span class="tag">the clip you heard</span>' : ''}
+      ${escapeHtml(rec.loc)}${rec.cnt ? ', ' + escapeHtml(rec.cnt) : ''}${rec.date ? ' · ' + escapeHtml(rec.date) : ''}<br>
+      <a href="${escapeAttr(rec.url)}" target="_blank" rel="noopener">XC${escapeHtml(String(rec.id))}</a>
+      by ${escapeHtml(rec.rec)}${lic ? ` · <a href="${escapeAttr(rec.lic)}" target="_blank" rel="noopener">${lic}</a>` : ''}
+      · <button class="link" id="anotherClip">${isMystery || !play ? 'Hear' : 'Hear another'} ${escapeHtml(sp.en)} clip</button>`;
+    $('anotherClip').addEventListener('click', () => sampleOf(sp, true));
+  }
+  if (rec && play) {
+    audio.src = rec.file;
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+  }
+}
+
+/** After answering, tapping a bird shows its details and plays one of its clips. */
+function sampleOf(sp, fresh = false) {
+  const pool = clipsFor(sp);
+  let rec = null;
+  if (pool.length) {
+    const viewing = current.viewing?.sp.sci === sp.sci ? current.viewing.rec : null;
+    const others = pool.filter((r) => r.id !== viewing?.id);
+    if (!fresh && sp.sci === current.answer.sci && !viewing) rec = current.recording;
+    else rec = (others.length ? others : pool)[Math.floor(Math.random() * (others.length || pool.length))];
+  }
+  showDetail(sp, rec, true);
 }
 
 function idUrl(sp) {
@@ -370,15 +400,12 @@ function soundsUrl(sp) {
   return sp.soundsUrl || `https://www.allaboutbirds.org/guide/${sp.en.replace(/'/g, '').replace(/ /g, '_')}/sounds`;
 }
 
-function describe(sp, kind, role) {
+function describe(sp, kind, role, badge = '') {
   const useSong = kind === 'song';
   const text = useSong ? sp.songDesc || sp.callDesc : sp.callDesc;
   const what = useSong && sp.songDesc ? 'song' : 'call';
-  const title = role === 'picked' ? `You picked ${sp.en} · its ${what}` : `${sp.en} · ${what}`;
-  const body = text
-    ? escapeHtml(text)
-    : '<span class="src">No description yet.</span>';
-  return `<div class="d ${role}"><b>${escapeHtml(title)}</b>${body}
+  const body = text ? escapeHtml(text) : '<span class="src">No description yet.</span>';
+  return `<div class="d ${role}"><b>${escapeHtml(sp.en)} · ${what} ${badge}</b>${body}
     <div class="src">Source: <a href="${escapeAttr(soundsUrl(sp))}" target="_blank" rel="noopener">All About Birds, Cornell Lab</a> · <a href="${escapeAttr(idUrl(sp))}" target="_blank" rel="noopener">plumage photos</a></div></div>`;
 }
 

@@ -132,7 +132,11 @@ main {
 .choice .ph.none { display: block; }
 .choice .listen { grid-row: 1 / span 2; grid-column: 4; font-size: 0.75rem; color: var(--moss); visibility: hidden; padding-left: 8px; }
 .choices.answered .choice .listen { visibility: visible; }
-.choice.sampling { box-shadow: 0 0 0 2px var(--moss-2) inset; }
+.choice.viewing { box-shadow: 0 0 0 2px var(--ink) inset; }
+.badge { display: inline-block; font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; color: #fff; letter-spacing: 0.03em; }
+.badge.ok { background: var(--ok); }
+.badge.no { background: var(--bad); }
+.rec-info .link { font-size: 0.85rem; }
 .choice.done { cursor: pointer; }
 .credits { font-size: 0.75rem; color: var(--muted); margin: -8px 0 12px; line-height: 1.5; }
 .credits summary { cursor: pointer; }
@@ -231,6 +235,7 @@ table.stats { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .describe .d { background: var(--paper); border-radius: 12px; padding: 10px 14px; line-height: 1.5; font-size: 0.95rem; }
 .describe .d b { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--moss); margin-bottom: 2px; }
 .describe .d.picked b { color: var(--bad); }
+.describe .d.other b { color: var(--ink); }
 .describe .src { font-size: 0.78rem; color: var(--muted); }
 
 .foot { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 18px; }
