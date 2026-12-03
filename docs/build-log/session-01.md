@@ -488,6 +488,8 @@ Commits: [`c780eab`](https://github.com/rockfish4130/liz-chirp/commit/c780eab), 
 
 Yes, you're right. The published log keeps your prompts word for word but cuts my replies down to one-paragraph summaries, so most of what I actually said is missing. I'll redo it with my replies in full: each final answer plus the progress updates I sent mid-task, still leaving out raw tool output and secrets. I'll also update the log rules so future entries keep replies in full.
 
+Commit: [`16263c9`](https://github.com/rockfish4130/liz-chirp/commit/16263c9)
+
 ## Lessons worth keeping
 - **Ask first only when a wrong guess is expensive.** Most requests were built straight away. The Puerto Rico structure was asked about up front, because a decks refactor is costly to redo.
 - **Prove "unchanged" instead of promising it.** Snapshot the behaviour before a refactor and compare afterwards.
