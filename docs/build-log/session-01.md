@@ -2,7 +2,7 @@
 
 - **Dates:** 2 Dec 2026, 9:00 pm, to 3 Dec 2026, 11:31 am (US Central). Active time was about 5½ hours: 9:00–10:00 pm, 12:07–1:15 am and 11:16–11:31 am.
 - **People:** Matt (owner, prompting by typing and voice) and Claude (Opus 5.5, working in a cloud workspace with GitHub, a browser on Matt's computer and his Chrome).
-- **Result:** a static GitHub Pages app with Central Texas and Puerto Rico decks, an admin page, automated xeno-canto downloads, and docs for LLM-assisted collaborators. 23 commits.
+- **Result:** a static GitHub Pages app with Central Texas and Puerto Rico decks, an admin page, automated xeno-canto downloads, and docs for LLM-assisted collaborators. 24 commits.
 
 > **How to read this.** Matt's prompts are quoted **word for word** (typos and dictation slips included). The only edit is that secrets are replaced with `[REDACTED]`. Claude's replies are **condensed** into what was decided and done. Commit hashes link to the code. Raw tool output (API responses, scraped pages) is left out on purpose: it is huge, and some of it is third-party text that shouldn't be republished.
 
@@ -149,7 +149,7 @@ Most of the cost (≈ 57%) was Claude's standing instructions and tool list bein
 
 > And then um, And then, you know, also update this, like these are your standing instructions for this, uh, this project. So as new commits happen, you know, the, um, the prompt log gets updated. *(by voice)*
 
-**Claude:** wrote this file and the build-log index, added a "How this was built" page to the site, and added a test that fails if anything shaped like an API key or token is committed. Keeping this log up to date with every change is now a standing rule in `CLAUDE.md`.
+**Claude:** wrote this file and the build-log index, added a "How this was built" page to the site, and added a test that fails if anything shaped like an API key or token is committed. Keeping this log up to date with every change is now a standing rule in `CLAUDE.md` ([`c780eab`](https://github.com/rockfish4130/liz-chirp/commit/c780eab)).
 
 ## Lessons worth keeping
 - **Ask first only when a wrong guess is expensive.** Most requests were built straight away. The Puerto Rico structure was asked about up front, because a decks refactor is costly to redo.
