@@ -235,7 +235,7 @@ function next() {
     b.className = 'choice';
     const ph = current.photos[i];
     const img = ph
-      ? `<img class="ph" src="${escapeAttr(ph.src)}" alt="${escapeAttr(sp.en + (ph.cap ? ', ' + ph.cap : ''))}" title="© ${escapeAttr(ph.credit)} / Macaulay Library">`
+      ? `<img class="ph" src="${escapeAttr(ph.src)}" alt="${escapeAttr(sp.en + (ph.cap ? ', ' + ph.cap : ''))}" title="${escapeAttr(photoCredit(ph))}">`
       : '<span class="ph none"></span>';
     b.innerHTML = `${img}<span class="key">${i + 1}</span><span class="listen" aria-hidden="true">▶ listen</span><span class="label"><span class="name">${escapeHtml(sp.en)}</span>${ph?.cap ? `<span class="cap">${escapeHtml(ph.cap)}</span>` : ''}</span>`;
     b.addEventListener('click', () => (answered ? sampleOf(sp) : answer(sp, b)));
@@ -330,11 +330,11 @@ function answer(sp, btn) {
   const credits = current.photos
     .map((ph, i) =>
       ph
-        ? `${escapeHtml(current.options[i].en)}${ph.cap ? ` (${escapeHtml(ph.cap)})` : ''}: <a href="${escapeAttr(ph.ml || soundsUrl(current.options[i]).replace(/sounds$/, 'photo-gallery'))}" target="_blank" rel="noopener">© ${escapeHtml(ph.credit || 'photographer')} / Macaulay Library</a>${ph.where ? `, ${escapeHtml(ph.where)}` : ''}${ph.date ? ` ${escapeHtml(ph.date)}` : ''}`
+        ? `${escapeHtml(current.options[i].en)}${ph.cap ? ` (${escapeHtml(ph.cap)})` : ''}: <a href="${escapeAttr(ph.ml || soundsUrl(current.options[i]).replace(/sounds$/, 'photo-gallery'))}" target="_blank" rel="noopener">${escapeHtml(photoCredit(ph))}</a>${ph.where ? `, ${escapeHtml(ph.where)}` : ''}${ph.date ? ` ${escapeHtml(ph.date)}` : ''}`
         : ''
     )
     .filter(Boolean);
-  $('photoCredits').innerHTML = credits.length ? `<summary>Photo credits (via All About Birds)</summary>${credits.join('<br>')}` : '';
+  $('photoCredits').innerHTML = credits.length ? `<summary>Photo credits</summary>${credits.join('<br>')}` : '';
   $('photoCredits').hidden = !credits.length;
   $('reveal').hidden = false;
   $('choices').classList.add('answered');
@@ -394,6 +394,11 @@ function sampleOf(sp, fresh = false) {
     else rec = (others.length ? others : pool)[Math.floor(Math.random() * (others.length || pool.length))];
   }
   showDetail(sp, rec, true);
+}
+
+function photoCredit(ph) {
+  if (ph.id) return `© ${ph.credit || 'photographer'} / Macaulay Library, via All About Birds`;
+  return `${ph.credit} (iNaturalist)`;
 }
 
 function idUrl(sp) {

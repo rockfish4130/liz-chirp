@@ -225,7 +225,9 @@ export const AAB_PHOTO = (id, size = 720) => `https://www.allaboutbirds.org/guid
  * photos.json: { species: { [sci]: { slug, photos: [{ id, cap, credit, where, date, seasons, ml }] } } }
  */
 export function photoFor(photos, sci, season, rand = Math.random) {
-  const list = photos?.species?.[sci]?.photos || [];
+  const entry = photos?.species?.[sci];
+  if (entry && !entry.photos) return legacyPhoto(entry, season, rand);
+  const list = entry?.photos || [];
   if (!list.length) return null;
   const adults = list.filter((p) => !/immature|juvenile/i.test(p.cap));
   const pools =
@@ -235,4 +237,18 @@ export function photoFor(photos, sci, season, rand = Math.random) {
   const pool = pools.find((p) => p.length);
   const p = pool[Math.floor(rand() * pool.length)];
   return { ...p, src: AAB_PHOTO(p.id, 720) };
+}
+
+// Older photos.json (iNaturalist): { [season]: [{ src, credit, obs }] }
+function legacyPhoto(entry, season, rand) {
+  const keys = Object.keys(SEASONS).filter((k) => SEASONS[k].months);
+  const order = season && entry[season]?.length ? [season, ...keys] : shuffle(keys, rand);
+  for (const k of order) {
+    const list = entry[k] || [];
+    if (list.length) {
+      const p = list[Math.floor(rand() * list.length)];
+      return { ...p, cap: '', credit: p.credit, ml: p.obs };
+    }
+  }
+  return null;
 }

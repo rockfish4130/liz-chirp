@@ -59,7 +59,7 @@ jobs:
           XC_API_KEY: ${{ secrets.XC_API_KEY }}
         run: node scripts/fetch-recordings.mjs
 
-      - name: Download seasonal photos from iNaturalist
+      - name: Download photo list from All About Birds
         if: steps.decide.outputs.photos == 'true'
         continue-on-error: true
         run: node scripts/fetch-photos.mjs
@@ -88,7 +88,7 @@ jobs:
       contents: read
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -102,4 +102,12 @@ jobs:
         with:
           path: _site
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # GitHub's artifact lookup is occasionally flaky right after upload; try once more.
+      - name: Retry deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 20
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
