@@ -1,0 +1,29 @@
+.log {
+  width: 100%;
+  max-width: 760px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(18px, 4vw, 36px);
+  line-height: 1.6;
+}
+.log h2 { font-size: 1.6rem; margin: 0 0 12px; }
+.log h3 { font-family: var(--serif); font-size: 1.25rem; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.log h4 { font-size: 1.05rem; margin: 26px 0 6px; }
+.log p { margin: 0 0 12px; }
+.log blockquote {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  border-left: 4px solid var(--moss-2);
+  background: var(--paper);
+  border-radius: 0 12px 12px 0;
+  font-style: italic;
+}
+.log blockquote p:last-child { margin-bottom: 0; }
+.log code { font-size: 0.88em; background: var(--paper); padding: 1px 5px; border-radius: 5px; }
+.log ul, .log ol { margin: 0 0 12px; padding-left: 22px; }
+.log .table { overflow-x: auto; margin-bottom: 14px; }
+.log table { border-collapse: collapse; font-size: 0.92rem; }
+.log th, .log td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.log th { color: var(--muted); font-weight: 600; }
+#sessionSelect { font: inherit; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }

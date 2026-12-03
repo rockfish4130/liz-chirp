@@ -13,6 +13,7 @@ Audio flashcards for bird calls. A clip plays, you pick the species from a short
 - [docs/DATA.md](docs/DATA.md): data file formats
 - [docs/OPERATIONS.md](docs/OPERATIONS.md): adding birds, refreshing recordings and photos, deploys, troubleshooting
 - [CONTRIBUTING.md](CONTRIBUTING.md): workflow for collaborators
+- [docs/build-log/](docs/build-log/README.md): how it was built, prompt by prompt (also on the site at `history.html`)
 
 ## How it works
 

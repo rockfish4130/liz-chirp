@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liz Chirp · How this was built</title>
+  <meta name="robots" content="noindex">
+  <script>
+    // Apply the saved theme before first paint (default: dark). Values: dark | light | system.
+    try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('lc.theme')) || 'dark'; }
+    catch (e) { document.documentElement.dataset.theme = 'dark'; }
+  </script>
+  <link rel="stylesheet" href="assets/style.css?v=dev">
+  <link rel="stylesheet" href="assets/history.css?v=dev">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div>
+        <h1>How this was built</h1>
+        <p class="sub">The prompts, decisions and commits behind Liz Chirp</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <select id="sessionSelect" aria-label="Session"></select>
+      <a class="icon-btn" href="./">← Quiz</a>
+    </div>
+  </header>
+  <main>
+    <article class="log" id="log">Loading…</article>
+  </main>
+  <script type="module" src="assets/history.js?v=dev"></script>
+</body>
+</html>

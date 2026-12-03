@@ -72,6 +72,9 @@ No DOM access. Imported by the browser, `scripts/*.mjs` and `tests/*`. Exports:
 
 **Sound descriptions.** `showDetail` shows `songDesc` for `kind:'song'` clips (falling back to `callDesc`), otherwise `callDesc` (falling back to `songDesc`), with source links: All About Birds sounds + ID pages, or the eBird species page, depending on `soundsUrl`.
 
+## Build log page
+`history.html` + `assets/history.js` fetch `docs/build-log/README.md` (to list sessions) and a `session-NN.md` (`?s=session-NN`, default latest) and render them with a deliberately tiny Markdown subset (headings, paragraphs, block quotes, lists, tables, bold/italic, code, links). Keep log files within that subset. The deploy step copies `docs/build-log/` into the site.
+
 ## Styling
 `assets/style.css` uses CSS variables in `:root` (paper/moss/rust palette, serif headings). Choice tiles are square (`aspect-ratio: 1`) in an auto-fill grid capped by the 640 px card, two columns on phones. Admin-only styles live in `assets/admin.css`.
 

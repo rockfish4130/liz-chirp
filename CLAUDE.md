@@ -27,12 +27,14 @@ Liz Chirp is a small, private-ish web app of bird-call audio flashcards (inspire
 7. **Asset URLs carry `?v=dev`.** The deploy step rewrites `?v=dev` to the commit hash for cache-busting. When you add a new `<script>`, stylesheet or relative `import`, include `?v=dev` and add the file to the `sed` line in the workflow if it contains such URLs.
 8. **Don't change saved-settings keys or values without a migration** in `normaliseSettings()` (`assets/quiz-core.js`); users' browsers hold old values in `localStorage` (per deck: `lc.settings.<deckId>`).
 9. **Changing one deck must not change another.** Deck-specific behaviour belongs in that deck's `species.json` (`defaults`, `regions`, `fetch`), not in code branches on deck ids. The Central Texas deck relies on the code defaults (no `defaults`/`regions`/`fetch.queries`), so changing those defaults changes Central Texas.
+10. **Keep the build log current.** Every change also adds an entry to `docs/build-log/` in the same commit or PR: the prompt(s) verbatim (secrets → `[REDACTED]`), a condensed summary of what was decided and done, and commit links. Format and scrubbing rules: [docs/build-log/README.md](docs/build-log/README.md). `tests/secrets.test.mjs` fails the build if anything key- or token-shaped is committed.
 
 ## Repo map
 
 ```
 index.html            quiz page (markup only; logic in assets/app.js)
 admin.html            admin page (markup only; logic in assets/admin.js)
+history.html          "How this was built": renders docs/build-log/*.md (logic in assets/history.js)
 assets/
   quiz-core.js        PURE logic, no DOM: seasons, regions, filters, distractors, question picking, photo picking. Imported by the browser AND by Node scripts/tests.
   app.js              quiz UI: loading data, settings drawer, playback, answer reveal, tap-to-compare, progress
@@ -51,6 +53,7 @@ scripts/
 tests/                node:test unit tests (npm test)
 .github/workflows/update-and-deploy.yml   download data when needed, then deploy Pages
 docs/                 ARCHITECTURE.md, DATA.md, OPERATIONS.md
+docs/build-log/       prompt-and-decision log of every working session (see its README)
 ```
 
 ## Commands
@@ -82,5 +85,5 @@ There is no linter or formatter config; match the existing style (2-space indent
 
 - `npm test` passes; new logic in `quiz-core.js` or the scripts has a test.
 - Checked in a browser (quiz flow: play → answer → tap each tile → next; and the admin page if touched), desktop and ~390 px mobile width.
-- Docs updated per ground rule 1.
+- Docs updated per ground rule 1; build log entry added per ground rule 10.
 - Commit message says what changed and why.
