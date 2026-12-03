@@ -46,6 +46,7 @@ test('country-based regions', () => {
   assert.equal(inRegion({ cnt: 'Dominican Republic' }, 'pr'), false);
   assert.equal(inRegion({ cnt: 'Dominican Republic' }, 'caribbean'), true);
   assert.equal(inRegion({ cnt: 'Mexico' }, 'caribbean'), false);
+  assert.equal(inRegion({ cnt: 'St Lucia' }, 'caribbean'), true);
   assert.equal(inRegion({ cnt: 'Mexico' }, 'anywhere'), true);
   assert.equal(inRegion({ cnt: 'United States', st: 'TX' }, 'south'), true);
 });

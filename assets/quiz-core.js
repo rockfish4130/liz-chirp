@@ -20,6 +20,9 @@ const CARIBBEAN = [
   'British Virgin Islands', 'United States Virgin Islands', 'Virgin Islands', 'Anguilla', 'Saint Martin', 'Sint Maarten',
   'Saint Barthélemy', 'Antigua and Barbuda', 'Saint Kitts and Nevis', 'Montserrat', 'Guadeloupe', 'Dominica', 'Martinique',
   'Saint Lucia', 'Saint Vincent and the Grenadines', 'Barbados', 'Grenada', 'Trinidad and Tobago', 'Aruba', 'Curaçao', 'Bonaire',
+  // xeno-canto's own spellings
+  'St Lucia', 'St Vincent & Grenadines', 'St Kitts & Nevis', 'Antigua & Barbuda', 'Trinidad & Tobago', 'Turks & Caicos Islands',
+  'US Virgin Islands', 'Virgin Islands (USA)', 'Virgin Islands (UK)', 'St Barthélemy', 'St Martin',
 ];
 
 // Southern US = US Census "South" plus New Mexico and Arizona.
