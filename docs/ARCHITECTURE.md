@@ -49,6 +49,8 @@ No DOM access. Imported by the browser, `scripts/*.mjs` and `tests/*`. Exports:
 - After answering, `sampleOf(sp)` shows any option's detail. **Per-flashcard clip cache:** `current.clips[sci]` is set on first tap (mystery bird = `current.recording`) and reused on every later tap; `sampleOf(sp, true)` (the "Hear a different clip" button) plays another clip without changing the cache.
 - `clipsFor(sp)` = clips matching current filters, falling back to any clip of the right sound type, then any clip.
 - Photo `<img>` retries once at 480 px on error, then shows a blank tile.
+- Play button states (`setPlayState`): idle ▶ → **loading** (spinner, sliding progress bar, "Loading audio…") from the `play` request until the `playing` event (and again on `waiting`/`stalled` mid-clip) → playing ❚❚. Never show ❚❚ before sound is actually coming out.
+- Theme: device-wide (`localStorage['lc.theme']`: `dark` default | `light` | `system`), applied to `<html data-theme>` by a tiny inline script in each page's `<head>` before first paint, and switched from Settings → Theme. Colours are CSS variables in `:root`; dark values live in two identical blocks (`[data-theme="dark"]` and `system` + `prefers-color-scheme: dark`) that must be kept in sync. Use variables (`--surface`, `--overlay`, `--row-line`, …), not hard-coded colours. Sonogram images keep a white background in both themes.
 - Keyboard: Space play/replay, 1–6 answer (after answering: show that bird), Enter next, Esc closes drawers.
 
 ### `assets/admin.js` (admin UI)

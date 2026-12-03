@@ -119,6 +119,7 @@ The client still accepts the old iNaturalist shape (`{ [sci]: { winter: [{src, c
 | Key | Contents |
 | --- | --- |
 | `lc.deck` | Last deck used. |
+| `lc.theme` | `dark` (default) / `light` / `system`, device-wide. |
 | `lc.settings.<deckId>` | Quiz settings for that deck (see `DEFAULT_SETTINGS`). Old `lc.settings` is read once for Central Texas. |
 | `lc.stats` | `{ [sci]: { seen, correct, confusedWith } }` — drives "misses more often" and the Progress drawer. |
 | `lc.adminToken` | Admin page GitHub token. |

@@ -16,7 +16,7 @@ input, textarea, select {
   padding: 7px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
 }
 textarea { width: 100%; font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; }
@@ -31,9 +31,9 @@ label.inline { display: flex; gap: 8px; align-items: center; margin: 8px 0; font
 
 table.species { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .species th { text-align: left; font-weight: 500; color: var(--muted); padding: 6px 4px; border-bottom: 1px solid var(--line); }
-.species td { padding: 5px 4px; border-bottom: 1px solid #efe9dc; vertical-align: top; }
+.species td { padding: 5px 4px; border-bottom: 1px solid var(--row-line); vertical-align: top; }
 .species td input:not([type=checkbox]) { width: 100%; padding: 4px 6px; border-color: transparent; background: transparent; }
-.species td input:not([type=checkbox]):hover, .species td input:focus { border-color: var(--line); background: #fff; }
+.species td input:not([type=checkbox]):hover, .species td input:focus { border-color: var(--line); background: var(--surface); }
 .species input.sci { font-style: italic; color: var(--muted); font-size: 0.8rem; }
 .species tr.off td { opacity: 0.45; }
 .species .clips { white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 9px; }
@@ -83,5 +83,5 @@ table.species { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 a.icon-btn { text-decoration: none; color: inherit; }
 .species td.desc { min-width: 240px; }
 .species td.desc textarea { width: 100%; font-family: var(--sans); font-size: 0.8rem; padding: 4px 6px; border-color: transparent; background: transparent; resize: vertical; }
-.species td.desc textarea:hover, .species td.desc textarea:focus { border-color: var(--line); background: #fff; }
+.species td.desc textarea:hover, .species td.desc textarea:focus { border-color: var(--line); background: var(--surface); }
 @media (max-width: 900px) { .species th:nth-child(5), .species td.desc { display: none; } }

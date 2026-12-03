@@ -97,7 +97,7 @@ function saveSettings() {
 }
 
 function syncSettingsUI() {
-  document.querySelectorAll('.seg').forEach((seg) => {
+  document.querySelectorAll('.seg[data-setting]').forEach((seg) => {
     const key = seg.dataset.setting;
     seg.querySelectorAll('button').forEach((b) => {
       b.classList.toggle('on', String(settings[key]) === b.dataset.value);
@@ -177,7 +177,7 @@ $('regionSelect').addEventListener('change', (e) => {
   next();
 });
 
-document.querySelectorAll('.seg').forEach((seg) => {
+document.querySelectorAll('.seg[data-setting]').forEach((seg) => {
   seg.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (!btn) return;
@@ -195,6 +195,26 @@ document.querySelectorAll('[data-toggle]').forEach((el) => {
     saveSettings();
   });
 });
+
+/* ---------- Theme (device-wide, not per deck) ---------- */
+
+const THEMES = ['dark', 'light', 'system'];
+function currentTheme() {
+  const t = store.get('lc.theme', 'dark');
+  return THEMES.includes(t) ? t : 'dark';
+}
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('themeSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.value === t));
+}
+$('themeSeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  e.preventDefault();
+  store.set('lc.theme', btn.dataset.value);
+  applyTheme(btn.dataset.value);
+});
+applyTheme(currentTheme());
 
 $('resetSettings').addEventListener('click', () => {
   settings = normaliseSettings({}, config);
@@ -330,15 +350,35 @@ function togglePlay() {
 }
 
 $('playBtn').addEventListener('click', togglePlay);
-audio.addEventListener('play', () => $('playBtn').classList.add('playing'));
-audio.addEventListener('pause', () => $('playBtn').classList.remove('playing'));
-audio.addEventListener('ended', () => $('playBtn').classList.remove('playing'));
+
+/*
+ * Button states: idle (▶), loading (spinner, while the clip buffers after a play
+ * request), playing (❚❚, only once sound is actually coming out).
+ */
+function setPlayState(state) {
+  const btn = $('playBtn');
+  btn.classList.toggle('loading', state === 'loading');
+  btn.classList.toggle('playing', state === 'playing');
+  btn.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+  btn.setAttribute('aria-label', state === 'playing' ? 'Pause' : state === 'loading' ? 'Loading audio' : 'Play');
+  document.querySelector('.progress-track').classList.toggle('loading', state === 'loading');
+  if (state === 'loading') $('timeLabel').textContent = 'Loading audio…';
+}
+audio.addEventListener('play', () => setPlayState(audio.readyState >= 3 ? 'playing' : 'loading'));
+audio.addEventListener('waiting', () => !audio.paused && setPlayState('loading'));
+audio.addEventListener('stalled', () => !audio.paused && audio.readyState < 3 && setPlayState('loading'));
+audio.addEventListener('playing', () => setPlayState('playing'));
+audio.addEventListener('pause', () => setPlayState('idle'));
+audio.addEventListener('ended', () => setPlayState('idle'));
+audio.addEventListener('emptied', () => setPlayState('idle'));
 audio.addEventListener('timeupdate', () => {
   const d = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : current?.recording.len || 1;
+  if ($('playBtn').classList.contains('loading')) return;
   $('progressFill').style.width = `${Math.min(100, (audio.currentTime / d) * 100)}%`;
   $('timeLabel').textContent = `${fmt(audio.currentTime)} / ${fmt(d)}`;
 });
 audio.addEventListener('error', () => {
+  setPlayState('idle');
   $('timeLabel').textContent = 'Could not load this clip. Skipping…';
   setTimeout(() => !answered && next(), 1500);
 });

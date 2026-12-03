@@ -36,6 +36,7 @@ Defaults below are for Central Texas. Puerto Rico defaults to **Both** sound typ
 | Ask about misses more often | On | |
 | Autoplay | On | |
 | Spectrogram after answering | On | |
+| Theme | Dark | Dark, Light, System (device-wide, all decks) |
 
 After each answer the app shows the mystery bird's call (or song) description, paraphrased from the Cornell Lab's All About Birds (or eBird's species page where AAB has no entry) with a link back, plus its sonogram and recording details. Descriptions are editable on the admin page.
 

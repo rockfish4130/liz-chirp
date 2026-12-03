@@ -13,6 +13,57 @@
   --radius: 14px;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --surface: #fff;
+  --overlay: rgba(255, 253, 248, 0.9);
+  --row-line: #efe9dc;
+  --right-bg: #ecf5ee;
+  --wrong-bg: #f8ebe7;
+  --shadow: rgba(40, 50, 30, 0.35);
+  color-scheme: light;
+}
+
+/* Dark theme: data-theme="dark", or "system" when the OS prefers dark. Keep both blocks in sync. */
+:root[data-theme="dark"] {
+  --paper: #121512;
+  --card: #1b201b;
+  --ink: #e6e4dc;
+  --muted: #9aa294;
+  --line: #313a31;
+  --moss: #a6c99a;
+  --moss-2: #7fae70;
+  --rust: #e0794f;
+  --sky: #243128;
+  --ok: #5cbf78;
+  --bad: #e5664f;
+  --surface: #232923;
+  --overlay: rgba(18, 21, 18, 0.82);
+  --row-line: #2a312a;
+  --right-bg: #1d3424;
+  --wrong-bg: #3a2220;
+  --shadow: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --paper: #121512;
+    --card: #1b201b;
+    --ink: #e6e4dc;
+    --muted: #9aa294;
+    --line: #313a31;
+    --moss: #a6c99a;
+    --moss-2: #7fae70;
+    --rust: #e0794f;
+    --sky: #243128;
+    --ok: #5cbf78;
+    --bad: #e5664f;
+    --surface: #232923;
+    --overlay: rgba(18, 21, 18, 0.82);
+    --row-line: #2a312a;
+    --right-bg: #1d3424;
+    --wrong-bg: #3a2220;
+    --shadow: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -73,7 +124,7 @@ main {
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: clamp(18px, 4vw, 32px);
-  box-shadow: 0 1px 0 rgba(0,0,0,0.03), 0 12px 32px -18px rgba(40, 50, 30, 0.35);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.03), 0 12px 32px -18px var(--shadow);
 }
 .status-line { color: var(--muted); font-size: 0.82rem; margin-bottom: 18px; }
 
@@ -91,9 +142,17 @@ main {
 }
 .play:hover { background: var(--moss-2); transform: scale(1.04); }
 .play svg { width: 34px; height: 34px; fill: currentColor; }
-.play .ico-pause { display: none; }
+.play .ico-pause, .play .ico-load { display: none; }
 .play.playing .ico-play { display: none; }
 .play.playing .ico-pause { display: block; }
+/* Buffering: spinner replaces the icons until audio actually starts. */
+.play.loading .ico-play, .play.loading .ico-pause { display: none; }
+.play.loading .ico-load { display: block; animation: spin 0.9s linear infinite; }
+.play.loading { background: var(--moss-2); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .play.loading .ico-load { animation-duration: 2.5s; } }
+.progress-track.loading .progress-fill { width: 30% !important; animation: indeterminate 1.1s ease-in-out infinite; }
+@keyframes indeterminate { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 .player-meta { flex: 1; min-width: 0; }
 .progress-track { height: 8px; background: var(--sky); border-radius: 999px; overflow: hidden; cursor: pointer; }
 .progress-fill { height: 100%; width: 0; background: var(--moss-2); transition: width 0.1s linear; }
@@ -138,14 +197,14 @@ main {
   width: 26px; height: 26px;
   display: grid; place-items: center;
   border-radius: 8px;
-  background: rgba(255, 253, 248, 0.88);
+  background: var(--overlay);
   font-size: 0.8rem; font-weight: 700; color: var(--ink);
 }
 .choice .listen {
   position: absolute; top: 8px; right: 8px;
   font-size: 0.75rem; font-weight: 600;
   padding: 3px 9px; border-radius: 999px;
-  background: rgba(255, 253, 248, 0.9); color: var(--moss);
+  background: var(--overlay); color: var(--moss);
   visibility: hidden;
 }
 .choices.answered .choice .listen { visibility: visible; }
@@ -210,7 +269,7 @@ main {
   font-size: 0.86rem;
   white-space: nowrap;
 }
-.seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.12); color: var(--moss); font-weight: 600; }
+.seg button.on { background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,0.12); color: var(--moss); font-weight: 600; }
 .groups { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; font-weight: 400; font-size: 0.85rem; cursor: pointer; }
 .chip:has(input:checked) { background: var(--sky); border-color: var(--moss-2); }
@@ -257,7 +316,7 @@ table.stats { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .secondary {
   margin-top: 10px;
   border: 1px solid var(--moss-2);
-  background: #fff;
+  background: var(--surface);
   color: var(--moss);
   padding: 8px 14px;
   border-radius: 999px;

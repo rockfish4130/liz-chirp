@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Liz Chirp</title>
   <meta name="robots" content="noindex">
+  <script>
+    // Apply the saved theme before first paint (default: dark). Values: dark | light | system.
+    try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('lc.theme')) || 'dark'; }
+    catch (e) { document.documentElement.dataset.theme = 'dark'; }
+  </script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐦</text></svg>">
   <link rel="stylesheet" href="assets/style.css?v=dev">
 </head>
@@ -32,6 +37,7 @@
         <button class="play" id="playBtn" aria-label="Play">
           <svg viewBox="0 0 24 24" class="ico-play"><path d="M8 5v14l11-7z"/></svg>
           <svg viewBox="0 0 24 24" class="ico-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+          <svg viewBox="0 0 24 24" class="ico-load" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="38 16"/></svg>
         </button>
         <div class="player-meta">
           <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
@@ -106,6 +112,15 @@
 
     <div class="field">Bird groups
       <div class="groups" id="groupList"></div>
+    </div>
+
+    <div class="field">Theme
+      <div class="seg" id="themeSeg">
+        <button data-value="dark">Dark</button>
+        <button data-value="light">Light</button>
+        <button data-value="system">System</button>
+      </div>
+      <small>Applies to every deck on this device.</small>
     </div>
 
     <div class="field toggles">
