@@ -249,7 +249,7 @@ audio.addEventListener('play', () => $('playBtn').classList.add('playing'));
 audio.addEventListener('pause', () => $('playBtn').classList.remove('playing'));
 audio.addEventListener('ended', () => $('playBtn').classList.remove('playing'));
 audio.addEventListener('timeupdate', () => {
-  const d = audio.duration || current?.recording.len || 1;
+  const d = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : current?.recording.len || 1;
   $('progressFill').style.width = `${Math.min(100, (audio.currentTime / d) * 100)}%`;
   $('timeLabel').textContent = `${fmt(audio.currentTime)} / ${fmt(d)}`;
 });
