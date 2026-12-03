@@ -208,5 +208,13 @@ table.stats { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
   .play { width: 64px; height: 64px; }
 }
 
+.seg-wrap button { flex: 1 1 45%; }
+.field select { font: inherit; font-weight: 500; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); }
+.describe { display: grid; gap: 10px; margin: 0 0 14px; }
+.describe .d { background: var(--paper); border-radius: 12px; padding: 10px 14px; line-height: 1.5; font-size: 0.95rem; }
+.describe .d b { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--moss); margin-bottom: 2px; }
+.describe .d.picked b { color: var(--bad); }
+.describe .src { font-size: 0.78rem; color: var(--muted); }
+
 .foot { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 18px; }
 .foot a { margin-left: 10px; }

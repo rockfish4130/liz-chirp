@@ -46,6 +46,7 @@
 
       <div class="reveal" id="reveal" hidden>
         <div class="verdict" id="verdict"></div>
+        <div class="describe" id="describe"></div>
         <img id="sono" alt="Spectrogram of the recording" hidden>
         <div class="rec-info" id="recInfo"></div>
         <button class="primary" id="nextBtn">Next bird →</button>
@@ -78,18 +79,12 @@
       </div>
     </label>
 
-    <label class="field">Season
-      <div class="seg" data-setting="season">
-        <button data-value="winter">Winter (Nov–Feb)</button>
-        <button data-value="any">Any time</button>
-      </div>
+    <label class="field">Season recorded
+      <div class="seg seg-wrap" data-setting="season" id="seasonSeg"></div>
     </label>
 
-    <label class="field">Recorded
-      <div class="seg" data-setting="region">
-        <button data-value="near" id="nearBtn">Near home</button>
-        <button data-value="any">Anywhere in US</button>
-      </div>
+    <label class="field">Region recorded
+      <select id="regionSelect"></select>
     </label>
 
     <label class="field">Answer choices

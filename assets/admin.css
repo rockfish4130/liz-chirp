@@ -81,3 +81,7 @@ table.species { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
   font-size: 0.9rem;
 }
 a.icon-btn { text-decoration: none; color: inherit; }
+.species td.desc { min-width: 240px; }
+.species td.desc textarea { width: 100%; font-family: var(--sans); font-size: 0.8rem; padding: 4px 6px; border-color: transparent; background: transparent; resize: vertical; }
+.species td.desc textarea:hover, .species td.desc textarea:focus { border-color: var(--line); background: #fff; }
+@media (max-width: 900px) { .species th:nth-child(5), .species td.desc { display: none; } }

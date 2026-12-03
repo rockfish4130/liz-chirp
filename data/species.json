@@ -5,105 +5,568 @@
     "lon": -97.74
   },
   "fetch": {
+    "clipsPerBucket": 2,
     "callsPerSpecies": 12,
     "songsPerSpecies": 6,
     "maxLengthSec": 45
   },
   "species": [
-    { "en": "Chipping Sparrow", "sci": "Spizella passerina", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "Field Sparrow", "sci": "Spizella pusilla", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "Vesper Sparrow", "sci": "Pooecetes gramineus", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "Savannah Sparrow", "sci": "Passerculus sandwichensis", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "Grasshopper Sparrow", "sci": "Ammodramus savannarum", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "LeConte's Sparrow", "sci": "Ammospiza leconteii", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "Lincoln's Sparrow", "sci": "Melospiza lincolnii", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "Song Sparrow", "sci": "Melospiza melodia", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "Swamp Sparrow", "sci": "Melospiza georgiana", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "Fox Sparrow", "sci": "Passerella iliaca", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "White-crowned Sparrow", "sci": "Zonotrichia leucophrys", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "White-throated Sparrow", "sci": "Zonotrichia albicollis", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "Harris's Sparrow", "sci": "Zonotrichia querula", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "Dark-eyed Junco", "sci": "Junco hyemalis", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "Spotted Towhee", "sci": "Pipilo maculatus", "family": "Passerellidae", "group": "Sparrows", "active": true },
-    { "en": "Rufous-crowned Sparrow", "sci": "Aimophila ruficeps", "family": "Passerellidae", "group": "Sparrows", "active": true },
-
-    { "en": "Orange-crowned Warbler", "sci": "Leiothlypis celata", "family": "Parulidae", "group": "Warblers", "active": true },
-    { "en": "Yellow-rumped Warbler", "sci": "Setophaga coronata", "family": "Parulidae", "group": "Warblers", "active": true },
-    { "en": "Pine Warbler", "sci": "Setophaga pinus", "family": "Parulidae", "group": "Warblers", "active": true },
-    { "en": "Common Yellowthroat", "sci": "Geothlypis trichas", "family": "Parulidae", "group": "Warblers", "active": true },
-    { "en": "Black-and-white Warbler", "sci": "Mniotilta varia", "family": "Parulidae", "group": "Warblers", "active": true },
-
-    { "en": "Ruby-crowned Kinglet", "sci": "Corthylio calendula", "family": "Regulidae", "group": "Kinglets & gnatcatchers", "active": true },
-    { "en": "Golden-crowned Kinglet", "sci": "Regulus satrapa", "family": "Regulidae", "group": "Kinglets & gnatcatchers", "active": true },
-    { "en": "Blue-gray Gnatcatcher", "sci": "Polioptila caerulea", "family": "Polioptilidae", "group": "Kinglets & gnatcatchers", "active": true },
-
-    { "en": "American Goldfinch", "sci": "Spinus tristis", "family": "Fringillidae", "group": "Finches & pipits", "active": true },
-    { "en": "Lesser Goldfinch", "sci": "Spinus psaltria", "family": "Fringillidae", "group": "Finches & pipits", "active": true },
-    { "en": "Pine Siskin", "sci": "Spinus pinus", "family": "Fringillidae", "group": "Finches & pipits", "active": true },
-    { "en": "House Finch", "sci": "Haemorhous mexicanus", "family": "Fringillidae", "group": "Finches & pipits", "active": true },
-    { "en": "American Pipit", "sci": "Anthus rubescens", "family": "Motacillidae", "group": "Finches & pipits", "active": true },
-    { "en": "Cedar Waxwing", "sci": "Bombycilla cedrorum", "family": "Bombycillidae", "group": "Finches & pipits", "active": true },
-
-    { "en": "Hermit Thrush", "sci": "Catharus guttatus", "family": "Turdidae", "group": "Thrushes & mimids", "active": true },
-    { "en": "American Robin", "sci": "Turdus migratorius", "family": "Turdidae", "group": "Thrushes & mimids", "active": true },
-    { "en": "Eastern Bluebird", "sci": "Sialia sialis", "family": "Turdidae", "group": "Thrushes & mimids", "active": true },
-    { "en": "Brown Thrasher", "sci": "Toxostoma rufum", "family": "Mimidae", "group": "Thrushes & mimids", "active": true },
-
-    { "en": "Carolina Wren", "sci": "Thryothorus ludovicianus", "family": "Troglodytidae", "group": "Wrens & tits", "active": true },
-    { "en": "Bewick's Wren", "sci": "Thryomanes bewickii", "family": "Troglodytidae", "group": "Wrens & tits", "active": true },
-    { "en": "House Wren", "sci": "Troglodytes aedon", "family": "Troglodytidae", "group": "Wrens & tits", "active": true },
-    { "en": "Carolina Chickadee", "sci": "Poecile carolinensis", "family": "Paridae", "group": "Wrens & tits", "active": true },
-    { "en": "Black-crested Titmouse", "sci": "Baeolophus atricristatus", "family": "Paridae", "group": "Wrens & tits", "active": true },
-    { "en": "Brown Creeper", "sci": "Certhia americana", "family": "Certhiidae", "group": "Wrens & tits", "active": true },
-
-    { "en": "Yellow-bellied Sapsucker", "sci": "Sphyrapicus varius", "family": "Picidae", "group": "Woodpeckers", "active": true },
-    { "en": "Downy Woodpecker", "sci": "Dryobates pubescens", "family": "Picidae", "group": "Woodpeckers", "active": true },
-    { "en": "Ladder-backed Woodpecker", "sci": "Dryobates scalaris", "family": "Picidae", "group": "Woodpeckers", "active": true },
-
-    { "en": "Northern Cardinal", "sci": "Cardinalis cardinalis", "family": "Cardinalidae", "group": "Other songbirds", "active": true },
-    { "en": "Eastern Phoebe", "sci": "Sayornis phoebe", "family": "Tyrannidae", "group": "Other songbirds", "active": true },
-    { "en": "Red-winged Blackbird", "sci": "Agelaius phoeniceus", "family": "Icteridae", "group": "Other songbirds", "active": true }
+    {
+      "en": "Chipping Sparrow",
+      "sci": "Spizella passerina",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A short, dry single chip used as a contact note; alarm is a long, thin zeeeee.",
+      "songDesc": "A dry, rapid, mechanical trill of identical chips; very like a junco's but less musical.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Chipping_Sparrow/sounds"
+    },
+    {
+      "en": "Field Sparrow",
+      "sci": "Spizella pusilla",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A thin, single-note seep while foraging; a chip when threatened; a high, thin zeeeee at hawks.",
+      "songDesc": "Sweet whistles that speed up into a trill, like a bouncing ball coming to rest.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Field_Sparrow/sounds"
+    },
+    {
+      "en": "Vesper Sparrow",
+      "sci": "Pooecetes gramineus",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A sharp chirp.",
+      "songDesc": "A few slurred whistles, then a rising-and-falling trill ending in a buzzy jumble.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Vesper_Sparrow/sounds"
+    },
+    {
+      "en": "Savannah Sparrow",
+      "sci": "Passerculus sandwichensis",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A soft, hissing tss chip.",
+      "songDesc": "A few quick notes, a thin insect-like buzz, then a short low trill.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Savannah_Sparrow/sounds"
+    },
+    {
+      "en": "Grasshopper Sparrow",
+      "sci": "Ammodramus savannarum",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A high, thin seet; when alarmed, a run of clipped two-part tiddick notes.",
+      "songDesc": "Two or three ticks then a thin insect buzz: tick tick pzzzzzz.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Grasshopper_Sparrow/sounds"
+    },
+    {
+      "en": "LeConte's Sparrow",
+      "sci": "Ammospiza leconteii",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A sharp, shrill tsip.",
+      "songDesc": "Two or three thin chips and a short, insect-like trill.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/LeContes_Sparrow/sounds"
+    },
+    {
+      "en": "Lincoln's Sparrow",
+      "sci": "Melospiza lincolnii",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A high, insect-like zeet, and a harder, sharper chip.",
+      "songDesc": "A rich, bubbly, wren-like jumble of trills and gurgles after a few bell-like notes.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Lincolns_Sparrow/sounds"
+    },
+    {
+      "en": "Song Sparrow",
+      "sci": "Melospiza melodia",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A sharp chip when alarmed; females give a harsh chatter; young birds a softer tsip.",
+      "songDesc": "Several abrupt, well-spaced notes, then varied trills and a buzz; 2–4 seconds and clanking.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Song_Sparrow/sounds"
+    },
+    {
+      "en": "Swamp Sparrow",
+      "sci": "Melospiza georgiana",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A rich, sweet, resonant seet, its most common call; also stuttering chips.",
+      "songDesc": "A rich, liquid, slow trill all on the same pitch.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Swamp_Sparrow/sounds"
+    },
+    {
+      "en": "Fox Sparrow",
+      "sci": "Passerella iliaca",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A smack call (varies by population), plus chu-chu and thin sip notes.",
+      "songDesc": "A dozen or so rich, sweet whistles, 2–3 seconds long.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Fox_Sparrow/sounds"
+    },
+    {
+      "en": "White-crowned Sparrow",
+      "sci": "Zonotrichia leucophrys",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A sharp pink, lower and less explosive than White-throated's.",
+      "songDesc": "Sweet whistled opening, then jumbled buzzes and trills; varies by region.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/White-crowned_Sparrow/sounds"
+    },
+    {
+      "en": "White-throated Sparrow",
+      "sci": "Zonotrichia albicollis",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A sharp, explosive chink; a two-part chip-up; flocks give a high, level seep.",
+      "songDesc": "Thin, clear whistles: Oh-sweet-canada-canada-canada (or Old-Sam-Peabody).",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/White-throated_Sparrow/sounds"
+    },
+    {
+      "en": "Harris's Sparrow",
+      "sci": "Zonotrichia querula",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A loud tchip in flocks; a louder weenk when alarmed.",
+      "songDesc": "One to three plaintive whistles, all on the same pitch.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Harriss_Sparrow/sounds"
+    },
+    {
+      "en": "Dark-eyed Junco",
+      "sci": "Junco hyemalis",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A high, short chip, rapid in flight and slower while foraging; a musical kew; a fast twitter when flushed.",
+      "songDesc": "An even, musical trill, more ringing than a Chipping Sparrow's.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Dark-eyed_Junco/sounds"
+    },
+    {
+      "en": "Spotted Towhee",
+      "sci": "Pipilo maculatus",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A cat-like mew about half a second long; a soft lisp between pairs; a high, thin flight call.",
+      "songDesc": "One or two short notes then a fast trill; a drier, faster drink-your-tea.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Spotted_Towhee/sounds"
+    },
+    {
+      "en": "Rufous-crowned Sparrow",
+      "sci": "Aimophila ruficeps",
+      "family": "Passerellidae",
+      "group": "Sparrows",
+      "active": true,
+      "callDesc": "A chattering series between mates; a harsh run of alarm notes at predators.",
+      "songDesc": "A short, bubbly mix of chips and chatters, like a quick House Wren.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Rufous-crowned_Sparrow/sounds"
+    },
+    {
+      "en": "Orange-crowned Warbler",
+      "sci": "Leiothlypis celata",
+      "family": "Parulidae",
+      "group": "Warblers",
+      "active": true,
+      "callDesc": "A simple, sharp, high chip, distinct from other warblers.",
+      "songDesc": "A trill of sweet notes that may end on a rising or falling note.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Orange-crowned_Warbler/sounds"
+    },
+    {
+      "en": "Yellow-rumped Warbler",
+      "sci": "Setophaga coronata",
+      "family": "Parulidae",
+      "group": "Warblers",
+      "active": true,
+      "callDesc": "A sharp chek (a key call to learn); also a soft psit and a high tsee in flight.",
+      "songDesc": "A soft, sweet warble or trill that speeds up at the end.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Yellow-rumped_Warbler/sounds"
+    },
+    {
+      "en": "Pine Warbler",
+      "sci": "Setophaga pinus",
+      "family": "Parulidae",
+      "group": "Warblers",
+      "active": true,
+      "callDesc": "Sharp, short call notes; also a rattle in disputes.",
+      "songDesc": "A fast trill of 10–30 notes, usually on one pitch.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Pine_Warbler/sounds"
+    },
+    {
+      "en": "Common Yellowthroat",
+      "sci": "Geothlypis trichas",
+      "family": "Parulidae",
+      "group": "Warblers",
+      "active": true,
+      "callDesc": "A strong chuck when a predator is near; males give an aggressive chatter.",
+      "songDesc": "A rolling witchety-witchety-witchety.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Common_Yellowthroat/sounds"
+    },
+    {
+      "en": "Black-and-white Warbler",
+      "sci": "Mniotilta varia",
+      "family": "Parulidae",
+      "group": "Warblers",
+      "active": true,
+      "callDesc": "A sharp chit or pit, fairly hard.",
+      "songDesc": "A thin, squeaky weesy-weesy-weesy, like a squeaky wheel.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Black-and-white_Warbler/sounds"
+    },
+    {
+      "en": "Ruby-crowned Kinglet",
+      "sci": "Corthylio calendula",
+      "family": "Regulidae",
+      "group": "Kinglets & gnatcatchers",
+      "active": true,
+      "callDesc": "A harsh, fast, two-part scold; also a long chattering series.",
+      "songDesc": "Soft high notes, then a loud, rollicking, repeated phrase; startlingly loud for its size.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Ruby-crowned_Kinglet/sounds"
+    },
+    {
+      "en": "Golden-crowned Kinglet",
+      "sci": "Regulus satrapa",
+      "family": "Regulidae",
+      "group": "Kinglets & gnatcatchers",
+      "active": true,
+      "callDesc": "Very high, thin tsee-tsee-tsee, usually in twos or threes.",
+      "songDesc": "A rising series of very high tsee notes that may tumble into a chatter.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Golden-crowned_Kinglet/sounds"
+    },
+    {
+      "en": "Blue-gray Gnatcatcher",
+      "sci": "Polioptila caerulea",
+      "family": "Polioptilidae",
+      "group": "Kinglets & gnatcatchers",
+      "active": true,
+      "callDesc": "High, nasal, mewing zeee or chay, in bursts of 2–6 notes; a two-note bee-beee when agitated.",
+      "songDesc": "A variable series of 4–8 short, soft phrases.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Blue-gray_Gnatcatcher/sounds"
+    },
+    {
+      "en": "American Goldfinch",
+      "sci": "Spinus tristis",
+      "family": "Fringillidae",
+      "group": "Finches & pipits",
+      "active": true,
+      "callDesc": "Flight call po-ta-to-chip with even cadence; also a rising tee-yee.",
+      "songDesc": "A long, varied run of twitters and canary-like warbles.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/American_Goldfinch/sounds"
+    },
+    {
+      "en": "Lesser Goldfinch",
+      "sci": "Spinus psaltria",
+      "family": "Fringillidae",
+      "group": "Finches & pipits",
+      "active": true,
+      "callDesc": "A wheezy, descending contact call, one or two notes at a time; chit notes in flight; a descending tee-yer.",
+      "songDesc": "A long, jumbled warble mixed with wheezes and imitations of other birds.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Lesser_Goldfinch/sounds"
+    },
+    {
+      "en": "Pine Siskin",
+      "sci": "Spinus pinus",
+      "family": "Fringillidae",
+      "group": "Finches & pipits",
+      "active": true,
+      "callDesc": "A harsh, rising zreeeeeet (the watch-winding call) and wheezy contact notes; tit-a-tit in flight.",
+      "songDesc": "Husky, wheezy, buzzy trills and twitters.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Pine_Siskin/sounds"
+    },
+    {
+      "en": "House Finch",
+      "sci": "Haemorhous mexicanus",
+      "family": "Fringillidae",
+      "group": "Finches & pipits",
+      "active": true,
+      "callDesc": "A sharp cheep, often given in flight; sharper as birds flush.",
+      "songDesc": "A long, jumbled warble that usually ends in a slurred, buzzy note.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/House_Finch/sounds"
+    },
+    {
+      "en": "American Pipit",
+      "sci": "Anthus rubescens",
+      "family": "Motacillidae",
+      "group": "Finches & pipits",
+      "active": true,
+      "callDesc": "A thin, rising pi-pit or pip-it, usually in flight.",
+      "songDesc": "A repeated chwee given in a display flight.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/American_Pipit/sounds"
+    },
+    {
+      "en": "Cedar Waxwing",
+      "sci": "Bombycilla cedrorum",
+      "family": "Bombycillidae",
+      "group": "Finches & pipits",
+      "active": true,
+      "callDesc": "A high, trilled bzeee and a sighing, rising whistle, given often in flight. No real song.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Cedar_Waxwing/sounds"
+    },
+    {
+      "en": "Hermit Thrush",
+      "sci": "Catharus guttatus",
+      "family": "Turdidae",
+      "group": "Thrushes & mimids",
+      "active": true,
+      "callDesc": "A low tchup or quoit; a waxwing-like eeee when in danger.",
+      "songDesc": "A long held whistle, then a flute-like, echoing spiral of notes.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Hermit_Thrush/sounds"
+    },
+    {
+      "en": "American Robin",
+      "sci": "Turdus migratorius",
+      "family": "Turdidae",
+      "group": "Thrushes & mimids",
+      "active": true,
+      "callDesc": "A low tut-tut or cuck; a sharp yeep or peek alarm; a whinnying laugh-like chirr.",
+      "songDesc": "Clear, caroling whistles: cheerily, cheer up, cheer up, cheerily.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/American_Robin/sounds"
+    },
+    {
+      "en": "Eastern Bluebird",
+      "sci": "Sialia sialis",
+      "family": "Turdidae",
+      "group": "Thrushes & mimids",
+      "active": true,
+      "callDesc": "A soft, low, wavering tu-a-wee, often heard from flying birds.",
+      "songDesc": "Soft, low warbling phrases with a few chatters.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Eastern_Bluebird/sounds"
+    },
+    {
+      "en": "Brown Thrasher",
+      "sci": "Toxostoma rufum",
+      "family": "Mimidae",
+      "group": "Thrushes & mimids",
+      "active": true,
+      "callDesc": "A loud, sharp smacking call like a kiss; also hissing and whistled notes.",
+      "songDesc": "Loud, varied phrases each repeated twice, with no clear start or end.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Brown_Thrasher/sounds"
+    },
+    {
+      "en": "Carolina Wren",
+      "sci": "Thryothorus ludovicianus",
+      "family": "Troglodytidae",
+      "group": "Wrens & tits",
+      "active": true,
+      "callDesc": "Harsh, rasping scolds, dry rattling chatters, and a rising-falling cheer.",
+      "songDesc": "Loud, rolling, three-part phrases: teakettle-teakettle-teakettle.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Carolina_Wren/sounds"
+    },
+    {
+      "en": "Bewick's Wren",
+      "sci": "Thryomanes bewickii",
+      "family": "Troglodytidae",
+      "group": "Wrens & tits",
+      "active": true,
+      "callDesc": "A buzzy, raspy scold; short plink or pee contact notes.",
+      "songDesc": "A few buzzy introductory notes then a clear trill; varies by region.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Bewicks_Wren/sounds"
+    },
+    {
+      "en": "House Wren",
+      "sci": "Troglodytes aedon",
+      "family": "Troglodytidae",
+      "group": "Wrens & tits",
+      "active": true,
+      "callDesc": "Harsh churrs, chatters, and dry rattling scolds.",
+      "songDesc": "A long, bubbling, jumbled cascade that begins with churrs.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/House_Wren/sounds"
+    },
+    {
+      "en": "Carolina Chickadee",
+      "sci": "Poecile carolinensis",
+      "family": "Paridae",
+      "group": "Wrens & tits",
+      "active": true,
+      "callDesc": "A fast chick-a-dee-dee-dee; also raspy gargles and a very high seee alarm.",
+      "songDesc": "A four-note whistle, high-low-high-low: fee-bee-fee-bay.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Carolina_Chickadee/sounds"
+    },
+    {
+      "en": "Black-crested Titmouse",
+      "sci": "Baeolophus atricristatus",
+      "family": "Paridae",
+      "group": "Wrens & tits",
+      "active": true,
+      "callDesc": "A chick-a-dee contact call; thin tseet or tsit between mates; various scolds.",
+      "songDesc": "Clear, whistled peer-peer-peer or peter-peter.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Black-crested_Titmouse/sounds"
+    },
+    {
+      "en": "Brown Creeper",
+      "sci": "Certhia americana",
+      "family": "Certhiidae",
+      "group": "Wrens & tits",
+      "active": true,
+      "callDesc": "High, wavering notes like a small chain dropped in a heap, longer than most short calls. Easy to confuse with Golden-crowned Kinglet.",
+      "songDesc": "A thin, high jumble: trees, beautiful trees.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Brown_Creeper/sounds"
+    },
+    {
+      "en": "Yellow-bellied Sapsucker",
+      "sci": "Sphyrapicus varius",
+      "family": "Picidae",
+      "group": "Woodpeckers",
+      "active": true,
+      "callDesc": "A scratchy, nasal mewing, often repeated; also a squealing quee-ah, quee-ah.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Yellow-bellied_Sapsucker/sounds"
+    },
+    {
+      "en": "Downy Woodpecker",
+      "sci": "Dryobates pubescens",
+      "family": "Picidae",
+      "group": "Woodpeckers",
+      "active": true,
+      "callDesc": "A very sharp pik; also a hoarse, high whinny that descends at the end.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Downy_Woodpecker/sounds"
+    },
+    {
+      "en": "Ladder-backed Woodpecker",
+      "sci": "Dryobates scalaris",
+      "family": "Picidae",
+      "group": "Woodpeckers",
+      "active": true,
+      "callDesc": "A sharp, loud peek, often followed by a descending rattle.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Ladder-backed_Woodpecker/sounds"
+    },
+    {
+      "en": "Northern Cardinal",
+      "sci": "Cardinalis cardinalis",
+      "family": "Cardinalidae",
+      "group": "Other songbirds",
+      "active": true,
+      "callDesc": "A loud, sharp, metallic chip, often given repeatedly.",
+      "songDesc": "Loud, clear, down-slurred whistles that often speed up into a slow trill.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Northern_Cardinal/sounds"
+    },
+    {
+      "en": "Eastern Phoebe",
+      "sci": "Sayornis phoebe",
+      "family": "Tyrannidae",
+      "group": "Other songbirds",
+      "active": true,
+      "callDesc": "A soft, sharp chip, frequently repeated.",
+      "songDesc": "A raspy, two-part fee-bee.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Eastern_Phoebe/sounds"
+    },
+    {
+      "en": "Red-winged Blackbird",
+      "sci": "Agelaius phoeniceus",
+      "family": "Icteridae",
+      "group": "Other songbirds",
+      "active": true,
+      "callDesc": "A low, flat, distinctive check; a fast scolding chak-chak-chak.",
+      "songDesc": "A gurgling conk-la-reee!",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Red-winged_Blackbird/sounds"
+    }
   ],
   "confusionGroups": [
     {
       "name": "Chimp / chep notes",
-      "species": ["Melospiza melodia", "Melospiza lincolnii", "Melospiza georgiana", "Passerella iliaca", "Pipilo maculatus"]
+      "species": [
+        "Melospiza melodia",
+        "Melospiza lincolnii",
+        "Melospiza georgiana",
+        "Passerella iliaca",
+        "Pipilo maculatus"
+      ]
     },
     {
       "name": "Pink / tink notes",
-      "species": ["Zonotrichia albicollis", "Zonotrichia leucophrys", "Zonotrichia querula", "Cardinalis cardinalis"]
+      "species": [
+        "Zonotrichia albicollis",
+        "Zonotrichia leucophrys",
+        "Zonotrichia querula",
+        "Cardinalis cardinalis"
+      ]
     },
     {
       "name": "Warbler chips",
-      "species": ["Setophaga coronata", "Leiothlypis celata", "Setophaga pinus", "Geothlypis trichas", "Mniotilta varia"]
+      "species": [
+        "Setophaga coronata",
+        "Leiothlypis celata",
+        "Setophaga pinus",
+        "Geothlypis trichas",
+        "Mniotilta varia"
+      ]
     },
     {
       "name": "Thin high tsips",
-      "species": ["Passerculus sandwichensis", "Pooecetes gramineus", "Ammodramus savannarum", "Ammospiza leconteii", "Spizella pusilla", "Spizella passerina", "Aimophila ruficeps"]
+      "species": [
+        "Passerculus sandwichensis",
+        "Pooecetes gramineus",
+        "Ammodramus savannarum",
+        "Ammospiza leconteii",
+        "Spizella pusilla",
+        "Spizella passerina",
+        "Aimophila ruficeps"
+      ]
     },
     {
       "name": "Very high lisps",
-      "species": ["Regulus satrapa", "Certhia americana", "Bombycilla cedrorum"]
+      "species": [
+        "Regulus satrapa",
+        "Certhia americana",
+        "Bombycilla cedrorum"
+      ]
     },
     {
       "name": "Ticks & smacks",
-      "species": ["Junco hyemalis", "Spizella passerina", "Spizella pusilla", "Corthylio calendula"]
+      "species": [
+        "Junco hyemalis",
+        "Spizella passerina",
+        "Spizella pusilla",
+        "Corthylio calendula"
+      ]
     },
     {
       "name": "Scolds & chatters",
-      "species": ["Corthylio calendula", "Polioptila caerulea", "Thryothorus ludovicianus", "Thryomanes bewickii", "Troglodytes aedon", "Poecile carolinensis", "Baeolophus atricristatus"]
+      "species": [
+        "Corthylio calendula",
+        "Polioptila caerulea",
+        "Thryothorus ludovicianus",
+        "Thryomanes bewickii",
+        "Troglodytes aedon",
+        "Poecile carolinensis",
+        "Baeolophus atricristatus"
+      ]
     },
     {
       "name": "Flight calls",
-      "species": ["Spinus tristis", "Spinus psaltria", "Spinus pinus", "Haemorhous mexicanus", "Anthus rubescens", "Sialia sialis"]
+      "species": [
+        "Spinus tristis",
+        "Spinus psaltria",
+        "Spinus pinus",
+        "Haemorhous mexicanus",
+        "Anthus rubescens",
+        "Sialia sialis"
+      ]
     },
     {
       "name": "Chucks & chuks",
-      "species": ["Catharus guttatus", "Turdus migratorius", "Toxostoma rufum", "Agelaius phoeniceus"]
+      "species": [
+        "Catharus guttatus",
+        "Turdus migratorius",
+        "Toxostoma rufum",
+        "Agelaius phoeniceus"
+      ]
     },
     {
       "name": "Piks & chips",
-      "species": ["Dryobates pubescens", "Dryobates scalaris", "Sayornis phoebe", "Sphyrapicus varius"]
+      "species": [
+        "Dryobates pubescens",
+        "Dryobates scalaris",
+        "Sayornis phoebe",
+        "Sphyrapicus varius"
+      ]
     }
   ]
 }

@@ -121,6 +121,7 @@ function renderAll() {
   $('callsPer').value = config.fetch.callsPerSpecies ?? 12;
   $('songsPer').value = config.fetch.songsPerSpecies ?? 6;
   $('maxLen').value = config.fetch.maxLengthSec ?? 45;
+  $('perBucket').value = config.fetch.clipsPerBucket ?? 2;
   renderSpecies();
   renderConfusion();
   renderDatalists();
@@ -143,7 +144,7 @@ function renderSpecies() {
     .map((s, i) => ({ s, i }))
     .filter(({ s }) => !q || `${s.en} ${s.sci} ${s.group} ${s.family}`.toLowerCase().includes(q));
   $('speciesTable').innerHTML =
-    `<tr><th>On</th><th>Bird</th><th>Group</th><th>Family</th><th title="Calls / songs downloaded">Clips</th><th></th></tr>` +
+    `<tr><th>On</th><th>Bird</th><th>Group</th><th>Family</th><th>What it sounds like</th><th title="Calls / songs downloaded">Clips</th><th></th></tr>` +
     rows
       .map(({ s, i }) => {
         const r = recData.species?.[s.sci];
@@ -157,6 +158,7 @@ function renderSpecies() {
           <td><input data-f="en" value="${esc(s.en)}"><input data-f="sci" class="sci" value="${esc(s.sci)}"></td>
           <td><input data-f="group" list="groupOptions" value="${esc(s.group || '')}"></td>
           <td><input data-f="family" list="familyOptions" value="${esc(s.family || '')}"></td>
+          <td class="desc"><textarea data-f="callDesc" rows="2" placeholder="Call description">${esc(s.callDesc || '')}</textarea><textarea data-f="songDesc" rows="2" placeholder="Song description">${esc(s.songDesc || '')}</textarea></td>
           <td class="clips">${clips}</td>
           <td><button class="link" data-del>Remove</button></td>
         </tr>`;
@@ -173,6 +175,7 @@ $('speciesTable').addEventListener('input', (e) => {
     s.active = e.target.checked;
     tr.classList.toggle('off', !s.active);
   } else if (f) s[f] = e.target.value.trim();
+  if (f === 'callDesc' || f === 'songDesc') if (!s[f]) delete s[f];
   markDirty();
 });
 $('speciesTable').addEventListener('click', (e) => {
@@ -305,6 +308,7 @@ $('addGroupBtn').addEventListener('click', () => {
   ['callsPer', (v) => (config.fetch.callsPerSpecies = Number(v))],
   ['songsPer', (v) => (config.fetch.songsPerSpecies = Number(v))],
   ['maxLen', (v) => (config.fetch.maxLengthSec = Number(v))],
+  ['perBucket', (v) => (config.fetch.clipsPerBucket = Number(v))],
 ].forEach(([id, set]) =>
   $(id).addEventListener('input', (e) => {
     set(e.target.value);

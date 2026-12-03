@@ -1,19 +1,88 @@
-// Pure quiz logic (no DOM) so it can be unit-tested in Node.
+// Pure quiz logic (no DOM) so it can be unit-tested in Node and shared with the fetch script.
 
-export const WINTER_MONTHS = [11, 12, 1, 2];
+export const SEASONS = {
+  winter: { label: 'Winter (Nov–Feb)', months: [11, 12, 1, 2] },
+  spring: { label: 'Spring migration (Mar–May)', months: [3, 4, 5] },
+  summer: { label: 'Summer (Jun–Aug)', months: [6, 7, 8] },
+  fall: { label: 'Fall migration (Sep–Oct)', months: [9, 10] },
+  any: { label: 'Any time', months: null },
+};
+
+const SOUTHEAST = ['LA', 'AR', 'MS', 'AL', 'GA', 'FL', 'SC', 'NC', 'TN', 'KY', 'VA', 'WV', 'MD', 'DE', 'DC'];
+const SOUTHWEST = ['TX', 'OK', 'NM', 'AZ'];
+const MIDWEST = ['OH', 'IN', 'IL', 'MI', 'WI', 'MN', 'IA', 'MO', 'ND', 'SD', 'NE', 'KS'];
+const NORTHEAST = ['ME', 'NH', 'VT', 'MA', 'RI', 'CT', 'NY', 'NJ', 'PA'];
+const WEST = ['MT', 'ID', 'WY', 'CO', 'UT', 'NV', 'CA', 'OR', 'WA', 'AK', 'HI', 'NM', 'AZ'];
+
+// Southern US follows the US Census "South" region.
+export const REGIONS = {
+  texas: { label: 'Texas only', states: ['TX'] },
+  south: { label: 'Southern US', states: [...SOUTHEAST, 'TX', 'OK'] },
+  southeast: { label: 'Southeast', states: SOUTHEAST },
+  southwest: { label: 'Southwest (TX, OK, NM, AZ)', states: SOUTHWEST },
+  midwest: { label: 'Midwest', states: MIDWEST },
+  northeast: { label: 'Northeast', states: NORTHEAST },
+  west: { label: 'West', states: WEST },
+  us: { label: 'Anywhere in US', states: null },
+};
+
+export const STATES = {
+  Alabama: 'AL', Alaska: 'AK', Arizona: 'AZ', Arkansas: 'AR', California: 'CA', Colorado: 'CO', Connecticut: 'CT',
+  Delaware: 'DE', 'District of Columbia': 'DC', Florida: 'FL', Georgia: 'GA', Hawaii: 'HI', Idaho: 'ID', Illinois: 'IL',
+  Indiana: 'IN', Iowa: 'IA', Kansas: 'KS', Kentucky: 'KY', Louisiana: 'LA', Maine: 'ME', Maryland: 'MD',
+  Massachusetts: 'MA', Michigan: 'MI', Minnesota: 'MN', Mississippi: 'MS', Missouri: 'MO', Montana: 'MT',
+  Nebraska: 'NE', Nevada: 'NV', 'New Hampshire': 'NH', 'New Jersey': 'NJ', 'New Mexico': 'NM', 'New York': 'NY',
+  'North Carolina': 'NC', 'North Dakota': 'ND', Ohio: 'OH', Oklahoma: 'OK', Oregon: 'OR', Pennsylvania: 'PA',
+  'Rhode Island': 'RI', 'South Carolina': 'SC', 'South Dakota': 'SD', Tennessee: 'TN', Texas: 'TX', Utah: 'UT',
+  Vermont: 'VT', Virginia: 'VA', Washington: 'WA', 'West Virginia': 'WV', Wisconsin: 'WI', Wyoming: 'WY',
+};
+
+/** Best-effort US state code from a xeno-canto locality string like "Bastrop County, Texas". */
+export function stateFromLocality(loc) {
+  const text = String(loc || '');
+  let best = null;
+  let bestPos = -1;
+  for (const [name, code] of Object.entries(STATES)) {
+    const re = new RegExp(`\\b${name}\\b`, 'g');
+    let m;
+    while ((m = re.exec(text))) {
+      // "West Virginia" also contains "Virginia"; prefer the longer, later match.
+      if (m.index > bestPos || (m.index === bestPos && name.length > (best?.name.length || 0))) {
+        best = { name, code };
+        bestPos = m.index;
+      }
+    }
+  }
+  if (best) {
+    if (best.name === 'Virginia' && /West Virginia/.test(text)) return 'WV';
+    if (best.name === 'Washington' && /Washington,?\s*D\.?C/.test(text)) return 'DC';
+    return best.code;
+  }
+  const abbr = text.match(/,\s*([A-Z]{2})(?:\s|,|$)/);
+  if (abbr && Object.values(STATES).includes(abbr[1])) return abbr[1];
+  return null;
+}
 
 export const DEFAULT_SETTINGS = {
   difficulty: 'medium', // easy | medium | hard
   soundType: 'calls', // calls | songs | both
-  season: 'winter', // winter | any
-  region: 'any', // near | any (near home cut too many species; scoring already favours nearby clips)
-  nearKm: 1000,
+  season: 'winter', // key of SEASONS
+  region: 'south', // key of REGIONS
   groups: null, // null = all groups
   choices: 4,
   focusMisses: true,
   autoplay: true,
   showSpectrogram: true,
 };
+
+/** Merge saved settings over defaults, dropping values that no longer exist. */
+export function normaliseSettings(saved = {}) {
+  const s = { ...DEFAULT_SETTINGS, ...saved };
+  if (!SEASONS[s.season]) s.season = DEFAULT_SETTINGS.season;
+  if (!REGIONS[s.region]) s.region = DEFAULT_SETTINGS.region;
+  delete s.nearKm;
+  return s;
+}
 
 export function speciesGroups(config) {
   return [...new Set(config.species.filter((s) => s.active !== false).map((s) => s.group || 'Other'))];
@@ -30,8 +99,10 @@ export function activeSpecies(config, settings) {
 export function recordingMatches(rec, settings) {
   if (settings.soundType === 'calls' && rec.kind === 'song') return false;
   if (settings.soundType === 'songs' && rec.kind === 'call') return false;
-  if (settings.season === 'winter' && rec.month && !WINTER_MONTHS.includes(rec.month)) return false;
-  if (settings.region === 'near' && rec.distKm != null && rec.distKm > settings.nearKm) return false;
+  const months = SEASONS[settings.season]?.months;
+  if (months && !months.includes(rec.month)) return false;
+  const states = REGIONS[settings.region]?.states;
+  if (states && !states.includes(rec.st)) return false;
   return true;
 }
 

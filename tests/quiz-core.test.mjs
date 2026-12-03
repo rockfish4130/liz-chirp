@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DEFAULT_SETTINGS, nextQuestion, pickDistractors, recordingMatches, summary } from '../assets/quiz-core.js';
+import { DEFAULT_SETTINGS, nextQuestion, normaliseSettings, pickDistractors, recordingMatches, stateFromLocality, summary } from '../assets/quiz-core.js';
 
 const config = JSON.parse(readFileSync(new URL('../data/species.json', import.meta.url)));
 const bySci = (sci) => config.species.find((s) => s.sci === sci);
@@ -10,9 +10,10 @@ function fakeRecordings() {
   const recs = [];
   let id = 1;
   for (const s of config.species) {
-    recs.push({ id: id++, sci: s.sci, kind: 'call', month: 1, distKm: 100, file: 'x', len: 5 });
-    recs.push({ id: id++, sci: s.sci, kind: 'call', month: 7, distKm: 100, file: 'x', len: 5 });
-    recs.push({ id: id++, sci: s.sci, kind: 'song', month: 12, distKm: 3000, file: 'x', len: 5 });
+    recs.push({ id: id++, sci: s.sci, kind: 'call', month: 1, st: 'TX', file: 'x', len: 5 });
+    recs.push({ id: id++, sci: s.sci, kind: 'call', month: 7, st: 'TX', file: 'x', len: 5 });
+    recs.push({ id: id++, sci: s.sci, kind: 'call', month: 1, st: 'WA', file: 'x', len: 5 });
+    recs.push({ id: id++, sci: s.sci, kind: 'song', month: 12, st: 'GA', file: 'x', len: 5 });
   }
   return recs;
 }
@@ -23,17 +24,44 @@ test('seed data is consistent', () => {
   for (const g of config.confusionGroups) for (const s of g.species) assert.ok(scis.has(s), `${g.name}: unknown ${s}`);
 });
 
-test('default filters keep winter calls near home only', () => {
-  const s = { ...DEFAULT_SETTINGS, region: 'near' };
-  assert.equal(recordingMatches({ kind: 'call', month: 1, distKm: 100 }, s), true);
-  assert.equal(recordingMatches({ kind: 'call', month: 7, distKm: 100 }, s), false);
-  assert.equal(recordingMatches({ kind: 'song', month: 1, distKm: 100 }, s), false);
-  assert.equal(recordingMatches({ kind: 'both', month: 12, distKm: 100 }, s), true);
-  assert.equal(recordingMatches({ kind: 'call', month: 1, distKm: 2000 }, s), false);
-  assert.equal(recordingMatches({ kind: 'call', month: 1, distKm: 2000 }, { ...s, region: 'any' }), true);
+test('default filters keep winter calls from the southern US', () => {
+  const s = { ...DEFAULT_SETTINGS };
+  assert.equal(recordingMatches({ kind: 'call', month: 1, st: 'TX' }, s), true);
+  assert.equal(recordingMatches({ kind: 'call', month: 12, st: 'FL' }, s), true);
+  assert.equal(recordingMatches({ kind: 'call', month: 7, st: 'TX' }, s), false);
+  assert.equal(recordingMatches({ kind: 'song', month: 1, st: 'TX' }, s), false);
+  assert.equal(recordingMatches({ kind: 'both', month: 12, st: 'GA' }, s), true);
+  assert.equal(recordingMatches({ kind: 'call', month: 1, st: 'WA' }, s), false);
+  assert.equal(recordingMatches({ kind: 'call', month: 1, st: null }, s), false);
+  assert.equal(recordingMatches({ kind: 'call', month: 1, st: 'WA' }, { ...s, region: 'us' }), true);
+  assert.equal(recordingMatches({ kind: 'call', month: 4, st: 'TX' }, { ...s, season: 'spring' }), true);
+  assert.equal(recordingMatches({ kind: 'call', month: 7, st: 'TX' }, { ...s, season: 'summer' }), true);
+  assert.equal(recordingMatches({ kind: 'call', month: 7, st: 'TX' }, { ...s, season: 'any' }), true);
   const sum = summary(config, fakeRecordings(), s);
   assert.equal(sum.species, config.species.length);
   assert.equal(sum.recordings, config.species.length);
+});
+
+test('old saved settings are migrated', () => {
+  const s = normaliseSettings({ region: 'near', season: 'any', nearKm: 1000, difficulty: 'hard' });
+  assert.equal(s.region, 'south');
+  assert.equal(s.season, 'any');
+  assert.equal(s.difficulty, 'hard');
+  assert.equal('nearKm' in s, false);
+});
+
+test('state parsing', () => {
+  assert.equal(stateFromLocality('Bastrop State Park, Bastrop County, Texas'), 'TX');
+  assert.equal(stateFromLocality('Canaan Valley, Tucker County, West Virginia'), 'WV');
+  assert.equal(stateFromLocality('Great Falls, Fairfax County, Virginia'), 'VA');
+  assert.equal(stateFromLocality('Ottawa, Ontario'), null);
+});
+
+test('every species has a call description and source', () => {
+  for (const s of config.species) {
+    assert.ok(s.callDesc && s.callDesc.length > 5, s.en);
+    assert.match(s.soundsUrl, /^https:\/\/www\.allaboutbirds\.org\/guide\/[A-Za-z_-]+\/sounds$/);
+  }
 });
 
 test('hard mode prefers sound-alikes', () => {

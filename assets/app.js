@@ -1,5 +1,8 @@
 import {
   DEFAULT_SETTINGS,
+  REGIONS,
+  SEASONS,
+  normaliseSettings,
   speciesGroups,
   nextQuestion,
   summary,
@@ -30,7 +33,7 @@ const DIFFICULTY_HELP = {
 
 let config = null;
 let recordings = [];
-let settings = { ...DEFAULT_SETTINGS, ...store.get('lc.settings', {}) };
+let settings = normaliseSettings(store.get('lc.settings', {}));
 let stats = store.get('lc.stats', {});
 const session = { answered: 0, correct: 0 };
 const history = { recentSpecies: [], recentRecordings: [] };
@@ -45,9 +48,7 @@ async function load() {
   config = await cfgRes.json();
   const recData = recRes.ok ? await recRes.json() : { recordings: [] };
   recordings = recData.recordings || [];
-  const km = settings.nearKm;
   $('regionLabel').textContent = `${config.region?.name || 'Home'} · bird call flashcards`;
-  $('nearBtn').textContent = `Within ~${Math.round(km * 0.621 / 50) * 50} mi`;
   buildGroupList();
   syncSettingsUI();
   next();
@@ -74,11 +75,14 @@ function syncSettingsUI() {
   document.querySelectorAll('#groupList input').forEach((el) => {
     el.checked = !settings.groups || settings.groups.includes(el.value);
   });
+  $('regionSelect').value = settings.region;
   $('difficultyHelp').textContent = DIFFICULTY_HELP[settings.difficulty];
   const s = summary(config, recordings, settings);
   const text = `${s.species} of ${s.poolSize} species · ${s.recordings} clips match`;
   $('poolSummary').textContent = text;
-  $('filterSummary').textContent = `${cap(settings.difficulty)} · ${cap(settings.soundType)} · ${settings.season === 'winter' ? 'Winter' : 'Any season'} · ${text}`;
+  const season = SEASONS[settings.season].label.replace(/ \(.*\)/, '');
+  const region = REGIONS[settings.region].label.replace(/ \(.*\)/, '');
+  $('filterSummary').textContent = `${cap(settings.difficulty)} · ${cap(settings.soundType)} · ${season} · ${region} · ${text}`;
   void groups;
 }
 
@@ -104,6 +108,18 @@ function buildGroupList() {
   });
 }
 
+$('seasonSeg').innerHTML = Object.entries(SEASONS)
+  .map(([k, v]) => `<button data-value="${k}">${v.label.replace(/ \(.*\)/, '')}</button>`)
+  .join('');
+$('regionSelect').innerHTML = Object.entries(REGIONS)
+  .map(([k, v]) => `<option value="${k}">${v.label}${k === DEFAULT_SETTINGS.region ? ' (default)' : ''}</option>`)
+  .join('');
+$('regionSelect').addEventListener('change', (e) => {
+  settings.region = e.target.value;
+  saveSettings();
+  next();
+});
+
 document.querySelectorAll('.seg').forEach((seg) => {
   seg.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
@@ -124,7 +140,7 @@ document.querySelectorAll('[data-toggle]').forEach((el) => {
 });
 
 $('resetSettings').addEventListener('click', () => {
-  settings = { ...DEFAULT_SETTINGS };
+  settings = normaliseSettings({});
   saveSettings();
   next();
 });
@@ -197,7 +213,7 @@ function next() {
   if (!current) {
     $('empty').hidden = false;
     $('empty').innerHTML = recordings.length
-      ? 'No recordings match these settings. Try <b>Any time</b>, <b>Anywhere in US</b>, or turn on more bird groups.'
+      ? 'No recordings match these settings. Try a different season, <b>Anywhere in US</b>, or more bird groups.'
       : 'No recordings have been downloaded yet. Open the <a href="admin.html">admin page</a> and run “Refresh recordings”.';
     document.querySelector('.player').classList.add('disabled');
     return;
@@ -297,6 +313,7 @@ function answer(sp, btn) {
   $('verdict').innerHTML = correct
     ? `<span class="ok">Yes.</span> ${escapeHtml(current.answer.en)}`
     : `<span class="no">No.</span> That was ${escapeHtml(current.answer.en)}`;
+  $('describe').innerHTML = describe(current.answer, r.kind, 'answer') + (correct ? '' : describe(sp, r.kind, 'picked'));
   if (settings.showSpectrogram && r.sono) {
     $('sono').src = r.sono;
     $('sono').hidden = false;
@@ -309,6 +326,22 @@ function answer(sp, btn) {
     by ${escapeHtml(r.rec)}${lic ? ` · <a href="${escapeAttr(r.lic)}" target="_blank" rel="noopener">${lic}</a>` : ''}`;
   $('reveal').hidden = false;
   $('nextBtn').focus({ preventScroll: true });
+}
+
+function soundsUrl(sp) {
+  return sp.soundsUrl || `https://www.allaboutbirds.org/guide/${sp.en.replace(/'/g, '').replace(/ /g, '_')}/sounds`;
+}
+
+function describe(sp, kind, role) {
+  const useSong = kind === 'song';
+  const text = useSong ? sp.songDesc || sp.callDesc : sp.callDesc;
+  const what = useSong && sp.songDesc ? 'song' : 'call';
+  const title = role === 'picked' ? `You picked ${sp.en} · its ${what}` : `${sp.en} · ${what}`;
+  const body = text
+    ? escapeHtml(text)
+    : '<span class="src">No description yet.</span>';
+  return `<div class="d ${role}"><b>${escapeHtml(title)}</b>${body}
+    <div class="src">Source: <a href="${escapeAttr(soundsUrl(sp))}" target="_blank" rel="noopener">All About Birds, Cornell Lab</a></div></div>`;
 }
 
 function licenseLabel(url) {

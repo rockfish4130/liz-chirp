@@ -7,7 +7,7 @@ Audio flashcards for bird calls. A clip plays, you pick the species from a short
 ## How it works
 
 - `data/species.json` holds the target species, their groups/families, the home region and the hand-made sound-alike groups. The admin page edits this file through the GitHub API.
-- `scripts/fetch-recordings.mjs` asks the [xeno-canto API v3](https://xeno-canto.org/explore/api) for each species, keeps good-quality short clips (favouring winter recordings near home for calls) and writes `data/recordings.json`. Audio streams from xeno-canto; nothing is mirrored here.
+- `scripts/fetch-recordings.mjs` asks the [xeno-canto API v3](https://xeno-canto.org/explore/api) for each species, keeps good-quality short clips, picking a couple per region × season so every filter combination has something to play and writes `data/recordings.json`. Audio streams from xeno-canto; nothing is mirrored here.
 - `.github/workflows/update-and-deploy.yml` re-runs the download whenever the species list changes, on demand from the admin page, and monthly, then publishes the site to GitHub Pages.
 
 ## Quiz settings
@@ -16,13 +16,15 @@ Audio flashcards for bird calls. A clip plays, you pick the species from a short
 | --- | --- | --- |
 | Difficulty | Medium | Easy (random wrong answers), Medium (same family/group), Hard (sound-alike groups, then genus, then family) |
 | Sound type | Calls | Calls, Songs, Both |
-| Season | Winter (Nov–Feb) | Winter, Any time |
-| Recorded | Anywhere in US (nearby clips are preferred when downloading) | Within ~600 mi of home, Anywhere in US |
+| Season recorded | Winter (Nov–Feb) | Winter, Spring migration (Mar–May), Summer (Jun–Aug), Fall migration (Sep–Oct), Any time |
+| Region recorded | Southern US (US Census South) | Texas only, Southern US, Southeast, Southwest, Midwest, Northeast, West, Anywhere in US |
 | Answer choices | 4 | 3–6 |
 | Bird groups | All | Any subset |
 | Ask about misses more often | On | |
 | Autoplay | On | |
 | Spectrogram after answering | On | |
+
+After each answer the app shows a short description of the bird's call (or song), and of the bird you picked if you got it wrong, paraphrased from the Cornell Lab's All About Birds with a link back. Descriptions are editable on the admin page.
 
 Progress is stored per browser. Keys: Space plays/replays, 1–6 answers, Enter goes to the next bird.
 

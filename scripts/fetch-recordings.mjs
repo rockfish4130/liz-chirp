@@ -8,6 +8,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { REGIONS, SEASONS, stateFromLocality } from '../assets/quiz-core.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SPECIES_FILE = path.join(ROOT, 'data', 'species.json');
@@ -15,10 +16,10 @@ const OUT_FILE = path.join(ROOT, 'data', 'recordings.json');
 const API = 'https://xeno-canto.org/api/3/recordings';
 const USER_AGENT = 'LizChirp/1.0 (+https://github.com/rockfish4130/liz-chirp)';
 
-// Rough box around the southern-central US + northern Mexico, searched first so
-// regional recordings win; falls back to the whole US when that's too thin.
-const NEAR_BOX = '24,-112,40,-84';
-const WINTER_MONTHS = new Set([11, 12, 1, 2]);
+// Clips are picked per region x season bucket so every filter combination in the
+// quiz has something to play. Texas gets its own bucket so local clips are favoured.
+const BUCKET_REGIONS = ['texas', 'southeast', 'southwest', 'midwest', 'northeast', 'west'];
+const BUCKET_SEASONS = ['winter', 'spring', 'summer', 'fall'];
 const QUALITY_SCORE = { A: 4, B: 3, C: 1 };
 
 const key = process.env.XC_API_KEY;
@@ -80,6 +81,8 @@ function normalise(r, sp, region, maxLen) {
   const lon = parseFloat(r.lon ?? r.lng);
   const month = r.date ? Number(String(r.date).slice(5, 7)) || null : null;
   const dist = Number.isFinite(lat) && Number.isFinite(lon) ? distanceKm(region.lat, region.lon, lat, lon) : null;
+  const cnt = String(r.cnt || '');
+  if (!/united states/i.test(cnt)) return null;
   return {
     id: r.id,
     sci: sp.sci,
@@ -92,6 +95,9 @@ function normalise(r, sp, region, maxLen) {
     loc: r.loc || '',
     cnt: r.cnt || '',
     distKm: dist === null ? null : Math.round(dist),
+    st: stateFromLocality(r.loc),
+    lat: Number.isFinite(lat) ? Math.round(lat * 100) / 100 : null,
+    lon: Number.isFinite(lon) ? Math.round(lon * 100) / 100 : null,
     rec: r.rec || '',
     lic: r.lic || '',
     url: r.url || `https://xeno-canto.org/${r.id}`,
@@ -101,69 +107,90 @@ function normalise(r, sp, region, maxLen) {
   };
 }
 
-function score(rec, wantWinter) {
+function score(rec) {
   let s = QUALITY_SCORE[rec.q] * 3;
-  if (wantWinter && rec.month && WINTER_MONTHS.has(rec.month)) s += 5;
-  if (rec.distKm !== null) s += Math.max(0, 6 - rec.distKm / 300);
+  if (rec.distKm !== null) s += Math.max(0, 4 - rec.distKm / 400);
   if (rec.len <= 15) s += 2;
   else if (rec.len <= 30) s += 1;
   s -= Math.min(rec.bg, 3);
-  return s + Math.random(); // small jitter so refreshes rotate in new clips
+  return s + Math.random() * 2; // jitter so refreshes rotate in new clips
 }
 
-function pick(candidates, n, wantWinter) {
-  // Keep variety: at most 3 clips from the same recordist.
-  const sorted = candidates.map((c) => ({ c, s: score(c, wantWinter) })).sort((a, b) => b.s - a.s);
-  const perRecordist = new Map();
-  const out = [];
-  for (const { c } of sorted) {
-    const k = c.rec.toLowerCase();
-    if ((perRecordist.get(k) || 0) >= 3) continue;
-    perRecordist.set(k, (perRecordist.get(k) || 0) + 1);
-    out.push(c);
-    if (out.length >= n) break;
-  }
-  return out;
+function inBucket(rec, regionKey, seasonKey) {
+  const states = REGIONS[regionKey].states;
+  const months = SEASONS[seasonKey].months;
+  return (!states || states.includes(rec.st)) && (!months || months.includes(rec.month));
 }
 
-async function gather(baseQuery, sp, region, maxLen) {
+/** Top clips per region x season bucket, plus the best overall, max 3 per recordist per bucket. */
+function pick(candidates, perBucket, overall) {
+  const scored = candidates.map((c) => ({ c, s: score(c) })).sort((a, b) => b.s - a.s).map((x) => x.c);
+  const chosen = new Map();
+  const take = (list, n) => {
+    const perRec = new Map();
+    let got = 0;
+    for (const c of list) {
+      if (got >= n) break;
+      const k = c.rec.toLowerCase();
+      if ((perRec.get(k) || 0) >= 2) continue;
+      perRec.set(k, (perRec.get(k) || 0) + 1);
+      chosen.set(c.id, c);
+      got++;
+    }
+  };
+  for (const r of BUCKET_REGIONS) for (const se of BUCKET_SEASONS) take(scored.filter((c) => inBucket(c, r, se)), perBucket);
+  for (const se of BUCKET_SEASONS) take(scored.filter((c) => inBucket(c, 'us', se)), perBucket);
+  take(scored, overall);
+  return [...chosen.values()];
+}
+
+async function gather(baseQuery, sp, region, maxLen, maxPages) {
   const seen = new Map();
-  const add = (data) => {
+  let page = 1;
+  let pages = 1;
+  do {
+    const data = await query(`${baseQuery} cnt:"united states"`, page);
+    pages = data.numPages || 1;
     for (const r of data.recordings || []) {
       const n = normalise(r, sp, region, maxLen);
       if (n && !seen.has(n.id)) seen.set(n.id, n);
     }
-  };
-  add(await query(`${baseQuery} box:${NEAR_BOX}`));
-  await sleep(700);
-  if (seen.size < 40) {
-    const first = await query(`${baseQuery} cnt:"united states"`);
-    add(first);
-    await sleep(700);
-    if (seen.size < 40 && first.numPages > 1) {
-      add(await query(`${baseQuery} cnt:"united states"`, 2));
-      await sleep(700);
-    }
-  }
+    page++;
+    await sleep(600);
+  } while (page <= Math.min(pages, maxPages));
   return [...seen.values()];
 }
 
 async function fetchSpecies(sp, cfg, region) {
   const maxLen = cfg.maxLengthSec || 45;
-  let base = `sp:"${sp.sci.toLowerCase()}" grp:birds`;
-  let candidates = await gather(base, sp, region, maxLen);
+  const perBucket = cfg.clipsPerBucket ?? 2;
   let note = '';
-  if (candidates.length === 0 && sp.en) {
+  const collect = async (taxon) => {
+    let calls = [];
+    let songs = [];
+    try {
+      calls = await gather(`${taxon} type:call`, sp, region, maxLen, 4);
+      songs = await gather(`${taxon} type:song`, sp, region, maxLen, 2);
+    } catch (err) {
+      // If the type tag is rejected, fall back to an untyped search and sort by the type field.
+      const all = await gather(taxon, sp, region, maxLen, 4);
+      calls = all;
+      songs = all;
+      note = `type search failed (${err.message.slice(0, 60)})`;
+    }
+    return { calls, songs };
+  };
+  let { calls, songs } = await collect(`sp:"${sp.sci.toLowerCase()}" grp:birds`);
+  if (calls.length + songs.length === 0 && sp.en) {
     // Scientific names drift between taxonomies; retry on the exact English name.
-    base = `en:"=${sp.en.toLowerCase()}" grp:birds`;
-    candidates = await gather(base, sp, region, maxLen);
-    if (candidates.length) note = 'matched by English name';
+    ({ calls, songs } = await collect(`en:"=${sp.en.toLowerCase()}" grp:birds`));
+    if (calls.length + songs.length) note = 'matched by English name';
   }
-  const callish = candidates.filter((c) => c.kind === 'call' || c.kind === 'both');
-  const songish = candidates.filter((c) => c.kind === 'song');
-  const calls = pick(callish, cfg.callsPerSpecies ?? 12, true);
-  const songs = pick(songish, cfg.songsPerSpecies ?? 6, false);
-  return { recordings: [...calls, ...songs], candidates: candidates.length, note };
+  const callPool = calls.filter((c) => c.kind === 'call' || c.kind === 'both');
+  const songPool = songs.filter((c) => c.kind === 'song');
+  const pickedCalls = pick(callPool, perBucket, cfg.callsPerSpecies ?? 12);
+  const pickedSongs = pick(songPool, Math.max(1, perBucket - 1), cfg.songsPerSpecies ?? 6);
+  return { recordings: [...pickedCalls, ...pickedSongs], candidates: callPool.length + songPool.length, note };
 }
 
 async function main() {
@@ -203,7 +230,12 @@ async function main() {
     }
   }
 
-  await writeFile(OUT_FILE, JSON.stringify(out, null, 1) + '\n');
+  // One recording per line keeps the file diffable without bloating it.
+  const body =
+    `{\n"generated": ${JSON.stringify(out.generated)},\n"species": ${JSON.stringify(out.species)},\n"recordings": [\n` +
+    out.recordings.map((r) => JSON.stringify(r)).join(',\n') +
+    '\n]}\n';
+  await writeFile(OUT_FILE, body);
   const failed = Object.values(out.species).filter((s) => s.error).length;
   console.log(`\nWrote ${out.recordings.length} recordings for ${targets.length} species${failed ? ` (${failed} failed)` : ''}.`);
   if (failed === targets.length && targets.length) process.exit(1);
