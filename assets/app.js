@@ -235,9 +235,15 @@ function next() {
     b.className = 'choice';
     const ph = current.photos[i];
     const img = ph
-      ? `<img class="ph" src="${escapeAttr(ph.src)}" alt="${escapeAttr(sp.en + (ph.cap ? ', ' + ph.cap : ''))}" title="${escapeAttr(photoCredit(ph))}">`
+      ? `<img class="ph" src="${escapeAttr(ph.src)}" data-retry="${escapeAttr(ph.src.replace('-720px', '-480px'))}" alt="${escapeAttr(sp.en + (ph.cap ? ', ' + ph.cap : ''))}" title="${escapeAttr(photoCredit(ph))}">`
       : '<span class="ph none"></span>';
     b.innerHTML = `${img}<span class="key">${i + 1}</span><span class="listen" aria-hidden="true">▶ listen</span><span class="label"><span class="name">${escapeHtml(sp.en)}</span>${ph?.cap ? `<span class="cap">${escapeHtml(ph.cap)}</span>` : ''}</span>`;
+    const im = b.querySelector('img.ph');
+    // All About Birds occasionally drops a request; retry once at the smaller size.
+    im?.addEventListener('error', () => {
+      if (im.dataset.retry && im.src !== im.dataset.retry) im.src = im.dataset.retry;
+      else im.replaceWith(Object.assign(document.createElement('span'), { className: 'ph none' }));
+    });
     b.addEventListener('click', () => (answered ? sampleOf(sp) : answer(sp, b)));
     choices.appendChild(b);
   });
