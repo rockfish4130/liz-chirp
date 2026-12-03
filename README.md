@@ -26,7 +26,7 @@ Audio flashcards for bird calls. A clip plays, you pick the species from a short
 
 After each answer the app shows a short description of the bird's call (or song), and of the bird you picked if you got it wrong, paraphrased from the Cornell Lab's All About Birds with a link back. Descriptions are editable on the admin page.
 
-Each answer button shows an iNaturalist photo of that bird from the selected season (adult, US, research-grade, Creative Commons; credits under each answer). After answering, tap any bird to hear one of its clips.
+Each answer is a large photo tile from the Cornell Lab's All About Birds gallery (photographers credited; images are linked, not copied), chosen by plumage caption and month to match the selected season. All About Birds blocks GitHub's servers, so `scripts/fetch-photos.mjs` usually has to be run from a normal browser session; new species show no photo until that's done. After answering, tap any bird to hear one of its clips and see its description and sonogram.
 
 Progress is stored per browser. Keys: Space plays/replays, 1–6 answers, Enter goes to the next bird.
 
