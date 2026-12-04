@@ -41,3 +41,5 @@ The app wasn't making that clear. Tapping it only added a small grey line under 
 I tested it by finding a flashcard that included the Amazon, tapping another bird and then the Amazon. Playback stopped and the message appeared, and tapping back to the other bird played its clip normally. The same handling applies to any bird that ends up with no recordings.
 
 Saving this change to the Puerto Rico bird list also sets off a fresh download for that deck, so its clips will reshuffle once. Central Texas isn't touched.
+
+Commit: [`1ac6b74`](https://github.com/rockfish4130/liz-chirp/commit/1ac6b74)
