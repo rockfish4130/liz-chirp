@@ -45,3 +45,4 @@ Saving this change to the Puerto Rico bird list also sets off a fresh download f
 *Correction added while logging:* the download did **not** run, which exposed a bug. When one push carried several commits, the workflow only checked the last commit for bird-list changes. It now compares the whole push (fixed in the commit below). Puerto Rico's clips were left as they were.
 
 Commit: [`1ac6b74`](https://github.com/rockfish4130/liz-chirp/commit/1ac6b74)
+Commit: [`4ef741c`](https://github.com/rockfish4130/liz-chirp/commit/4ef741c)
