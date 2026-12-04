@@ -42,4 +42,6 @@ I tested it by finding a flashcard that included the Amazon, tapping another bir
 
 Saving this change to the Puerto Rico bird list also sets off a fresh download for that deck, so its clips will reshuffle once. Central Texas isn't touched.
 
+*Correction added while logging:* the download did **not** run, which exposed a bug. When one push carried several commits, the workflow only checked the last commit for bird-list changes. It now compares the whole push (fixed in the commit below). Puerto Rico's clips were left as they were.
+
 Commit: [`1ac6b74`](https://github.com/rockfish4130/liz-chirp/commit/1ac6b74)

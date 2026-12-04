@@ -29,12 +29,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Decide which decks to re-download
         id: decide
         env:
           EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
           REFETCH: ${{ inputs.refetch }}
           DECK: ${{ inputs.deck }}
           HAS_KEY: ${{ secrets.XC_API_KEY != '' }}
@@ -45,11 +46,13 @@ jobs:
           if [ "$EVENT" = "workflow_dispatch" ] && [ "$REFETCH" = "true" ]; then decks="${DECK:-$all}"; fi
           if [ "$EVENT" = "push" ]; then
             # Only species lists that were added or edited (a pure move/rename doesn't count).
-            decks=$(git diff --name-only --diff-filter=AM HEAD^ HEAD 2>/dev/null | sed -nE 's#^data/decks/([^/]+)/species\.json$#\1#p' | tr '\n' ' ')
+            # Compare the whole push (it may contain several commits), not just the last commit.
+            base="$BEFORE"; git cat-file -e "$base^{commit}" 2>/dev/null || base="HEAD^"
+            decks=$(git diff --name-only --diff-filter=AM "$base" HEAD 2>/dev/null | sed -nE 's#^data/decks/([^/]+)/species\.json$#\1#p' | tr '\n' ' ')
           fi
           decks=$(echo $decks)
           photos="$decks"
-          if [ "$EVENT" = "push" ] && git diff --name-only HEAD^ HEAD 2>/dev/null | grep -qE '^scripts/fetch-photos.mjs$'; then photos="$all"; fi
+          if [ "$EVENT" = "push" ] && git diff --name-only "${base:-HEAD^}" HEAD 2>/dev/null | grep -qE '^scripts/fetch-photos.mjs$'; then photos="$all"; fi
           if [ -n "$decks" ] && [ "$HAS_KEY" != "true" ]; then
             echo "::warning::XC_API_KEY secret is not set, skipping the recording download."
             decks=""
