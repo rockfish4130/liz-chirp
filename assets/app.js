@@ -307,7 +307,8 @@ function next() {
     const img = ph
       ? `<img class="ph" src="${escapeAttr(ph.src)}" data-retry="${escapeAttr(ph.src.replace('-720px', '-480px'))}" alt="${escapeAttr(sp.en + (ph.cap ? ', ' + ph.cap : ''))}" title="${escapeAttr(photoCredit(ph))}">`
       : '<span class="ph none"></span>';
-    b.innerHTML = `${img}<span class="key">${i + 1}</span><span class="listen" aria-hidden="true">▶ listen</span><span class="label"><span class="name">${escapeHtml(sp.en)}</span>${ph?.cap ? `<span class="cap">${escapeHtml(ph.cap)}</span>` : ''}</span>`;
+    const listen = recordings.some((r) => r.sci === sp.sci) ? '▶ listen' : 'no audio';
+    b.innerHTML = `${img}<span class="key">${i + 1}</span><span class="listen${listen === 'no audio' ? ' none' : ''}" aria-hidden="true">${listen}</span><span class="label"><span class="name">${escapeHtml(sp.en)}</span>${ph?.cap ? `<span class="cap">${escapeHtml(ph.cap)}</span>` : ''}</span>`;
     const im = b.querySelector('img.ph');
     // All About Birds occasionally drops a request; retry once at the smaller size.
     im?.addEventListener('error', () => {
@@ -373,7 +374,7 @@ audio.addEventListener('ended', () => setPlayState('idle'));
 audio.addEventListener('emptied', () => setPlayState('idle'));
 audio.addEventListener('timeupdate', () => {
   const d = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : current?.recording.len || 1;
-  if ($('playBtn').classList.contains('loading')) return;
+  if ($('playBtn').classList.contains('loading') || !audio.getAttribute('src')) return;
   $('progressFill').style.width = `${Math.min(100, (audio.currentTime / d) * 100)}%`;
   $('timeLabel').textContent = `${fmt(audio.currentTime)} / ${fmt(d)}`;
 });
@@ -460,7 +461,16 @@ function showDetail(sp, rec, play) {
     $('sono').hidden = true;
   }
   if (!rec) {
-    $('recInfo').innerHTML = '<span class="muted">No clips downloaded for this bird yet.</span>';
+    // Say so plainly, and stop whatever was playing so silence isn't mistaken for loading.
+    const why = sp.noAudio || 'None were found on xeno-canto for this deck.';
+    $('recInfo').innerHTML = `<div class="notice">🔇 No recordings of ${escapeHtml(sp.en)} are available. ${escapeHtml(why)}</div>`;
+    if (play) {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      $('progressFill').style.width = '0%';
+      $('timeLabel').textContent = `No recording available for ${sp.en}`;
+    }
   } else {
     const lic = licenseLabel(rec.lic);
     const isMystery = isAnswer && rec.id === current.recording.id;

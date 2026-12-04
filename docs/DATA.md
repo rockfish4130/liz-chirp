@@ -36,7 +36,8 @@ All data lives in `data/`. Each deck has a folder `data/decks/<id>/` with three 
       "soundsUrl": "https://www.allaboutbirds.org/guide/Song_Sparrow/sounds",  // source of the descriptions: AAB sounds page or https://ebird.org/species/<code>
       "ebird": "sonspa",            // OPTIONAL: eBird species code (used to collect Macaulay photos)
       "altSci": ["Older name"],     // OPTIONAL: other names xeno-canto may file it under (taxonomy splits)
-      "endemic": true               // OPTIONAL: informational
+      "endemic": true,              // OPTIONAL: informational
+      "noAudio": "Why there are no clips"  // OPTIONAL: shown when a bird has no recordings (e.g. withheld for an endangered species)
     }
   ],
   "confusionGroups": [

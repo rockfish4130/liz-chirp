@@ -5,6 +5,7 @@ This is how Liz Chirp was built: the owner's prompts, what the AI assistant did 
 | Session | Dates (US Central) | What happened |
 | --- | --- | --- |
 | [Session 01](session-01.md) | 2–3 Dec 2026 | From the idea to a live app: xeno-canto downloads, region/season filters, Cornell sound descriptions, photo tiles, tap-to-compare, LLM-ready docs, the Puerto Rico deck, loading indicator, themes, this log (with full replies) |
+| [Session 02](session-02.md) | 3–4 Dec 2026 | Deck links; a clear "no audio" state for Puerto Rican Amazon |
 
 ## Keeping it up to date (standing rule)
 

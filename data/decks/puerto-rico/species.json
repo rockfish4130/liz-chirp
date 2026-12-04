@@ -173,7 +173,8 @@
       "endemic": true,
       "ebird": "purpar1",
       "callDesc": "A loud, harsh wee-uh.",
-      "soundsUrl": "https://ebird.org/species/purpar1"
+      "soundsUrl": "https://ebird.org/species/purpar1",
+      "noAudio": "xeno-canto withholds recordings of this endangered species to protect it, so it only appears as a wrong answer."
     },
     {
       "en": "Elfin-woods Warbler",
