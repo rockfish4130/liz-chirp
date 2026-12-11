@@ -326,3 +326,7 @@ table.stats { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .secondary:hover { background: var(--sky); }
 .choice .listen.none { color: var(--muted); }
 .notice { background: var(--paper); border: 1px dashed var(--line); border-radius: 10px; padding: 8px 12px; color: var(--ink); }
+.load-error { background: var(--wrong-bg); border: 1px solid var(--bad); border-radius: 12px; padding: 10px 14px; margin: -8px 0 18px; font-size: 0.92rem; }
+.load-error p { margin: 0 0 8px; }
+.load-error .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.load-error .secondary { margin-top: 0; }

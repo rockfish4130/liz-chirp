@@ -44,3 +44,28 @@ While doing this I also found and fixed a bug in the automatic download. When on
 
 Commit: [`1ac6b74`](https://github.com/rockfish4130/liz-chirp/commit/1ac6b74)
 Commit: [`4ef741c`](https://github.com/rockfish4130/liz-chirp/commit/4ef741c)
+
+### 3. "Could not load this clip. Skipping…" loop (Dec 11, 12:36 pm)
+> "Could not load this clip. Skipping…"
+>
+>
+> I wonder if Zeno Canto is rate limiting or doing something, because occasionally I'll start the app and I just get into a loop of could not load this clip, skipping. And then, of course, it auto skips. And then the next one can't load and it just loops continuously. So I wonder if we should not skip automatically. Secondly, is anything known about Zeno Canto rate limiting or something else?
+
+**Claude:**
+
+Your hunch is right: xeno-canto is blocking your network. I checked from your computer's browser just now. Not only do the clips fail, but every xeno-canto page, including the home page, returns "Access Denied" with an error code. So it isn't a problem with particular recordings or with the app; xeno-canto is refusing everything from your connection for now.
+
+**What's known about their limits:** not much is published. Their old API docs mention a limit of one request per second. When I read the current API page on Dec 2, it said they had dropped the strict rate limit, and that since November 2026 requests without a browser-style identification get blocked by their bot protection. Nothing explains a site-wide block like this one or how long it lasts, so I can't say for sure what triggered it.
+
+**The auto-skip made it worse.** Each failed clip moved to the next bird after 1.5 seconds and immediately requested another clip. Against a block, that becomes a steady stream of requests that looks like a bot and may keep the block going. That's fixed and live:
+
+- **No more auto-skip.** A failed clip shows a notice with **Try again** and **Skip to another bird**, and nothing else happens until you choose.
+- **After two failures in a row,** the notice says xeno-canto may be down or blocking your network, suggests waiting a few minutes, and links to xeno-canto so you can check.
+- **Fewer requests overall:** clips now download only when they're played, not as soon as a card appears.
+
+**What to do now:**
+- **Wait it out.** Open xeno-canto.org in your browser; while it shows "Access Denied," the block is still on.
+- **Try another network** if you want to use the app meanwhile. A phone on cellular data (Wi-Fi off) will usually work, since it has a different address.
+- **If it lasts more than a day,** use the contact link on xeno-canto's site with the error code from the Access Denied page, and explain it's a small personal flashcard app that plays their recordings with credit.
+
+If this keeps happening, the lasting fix would be to host copies of the clips ourselves, so playback doesn't depend on xeno-canto at all. Most recordings are licensed for non-commercial reuse with credit, so that's allowed, but it means storing a few hundred megabytes somewhere other than the repo. I'd only do it if the blocks recur.

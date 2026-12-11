@@ -281,6 +281,7 @@ $('resetStats').addEventListener('click', () => {
 
 function next() {
   answered = false;
+  $('loadError').hidden = true;
   $('choices').classList.remove('answered');
   audio.pause();
   $('reveal').hidden = true;
@@ -374,14 +375,42 @@ audio.addEventListener('ended', () => setPlayState('idle'));
 audio.addEventListener('emptied', () => setPlayState('idle'));
 audio.addEventListener('timeupdate', () => {
   const d = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : current?.recording.len || 1;
-  if ($('playBtn').classList.contains('loading') || !audio.getAttribute('src')) return;
+  if ($('playBtn').classList.contains('loading') || !audio.getAttribute('src') || !$('loadError').hidden) return;
   $('progressFill').style.width = `${Math.min(100, (audio.currentTime / d) * 100)}%`;
   $('timeLabel').textContent = `${fmt(audio.currentTime)} / ${fmt(d)}`;
 });
+/*
+ * Clip failed to load. Never auto-skip: when xeno-canto is refusing requests
+ * (e.g. temporarily blocking a network), auto-skipping just fires request after
+ * request and keeps the block going. Let the person retry or skip.
+ */
+let failStreak = 0;
 audio.addEventListener('error', () => {
+  if (!audio.getAttribute('src')) return; // we cleared it on purpose
   setPlayState('idle');
-  $('timeLabel').textContent = 'Could not load this clip. Skipping…';
-  setTimeout(() => !answered && next(), 1500);
+  failStreak++;
+  $('timeLabel').textContent = 'Could not load this clip';
+  $('loadErrorText').innerHTML =
+    failStreak >= 2
+      ? `Recordings aren't loading. xeno-canto, where the audio comes from, may be down or temporarily blocking your network (this happens after many requests in a short time). Wait a few minutes, then try again. <a href="https://xeno-canto.org/" target="_blank" rel="noopener">Check xeno-canto</a>.`
+      : 'This recording didn\'t load. Try again, or skip to another bird.';
+  $('loadError').hidden = false;
+});
+audio.addEventListener('playing', () => {
+  failStreak = 0;
+  $('loadError').hidden = true;
+});
+$('retryClip').addEventListener('click', () => {
+  $('loadError').hidden = true;
+  const src = audio.getAttribute('src');
+  if (!src) return;
+  audio.load();
+  hasInteracted = true;
+  audio.play().catch(() => {});
+});
+$('skipClip').addEventListener('click', () => {
+  $('loadError').hidden = true;
+  next();
 });
 
 document.querySelector('.progress-track').addEventListener('click', (e) => {
