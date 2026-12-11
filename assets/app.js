@@ -392,7 +392,7 @@ audio.addEventListener('error', () => {
   $('timeLabel').textContent = 'Could not load this clip';
   $('loadErrorText').innerHTML =
     failStreak >= 2
-      ? `Recordings aren't loading. xeno-canto, where the audio comes from, may be down or temporarily blocking your network (this happens after many requests in a short time). Wait a few minutes, then try again. <a href="https://xeno-canto.org/" target="_blank" rel="noopener">Check xeno-canto</a>.`
+      ? `Recordings aren't loading. xeno-canto, where the audio comes from, may be down or blocking your connection. If you're on a VPN, turn it off or switch servers (xeno-canto often blocks VPN addresses); otherwise wait a few minutes and try again. <a href="https://xeno-canto.org/" target="_blank" rel="noopener">Check xeno-canto</a>.`
       : 'This recording didn\'t load. Try again, or skip to another bird.';
   $('loadError').hidden = false;
 });

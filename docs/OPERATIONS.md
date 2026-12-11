@@ -56,6 +56,6 @@ Photos are linked from All About Birds, not stored here. Keep credits intact. Th
 | A bird never appears as the answer | No clip matches the filters; check admin "Clips" column and the settings summary line. |
 | Workflow warns "XC_API_KEY secret is not set" | Add the secret. |
 | xeno-canto 400 `missing_parameter` / blocked | Missing key or `User-Agent`; queries must use tags. See https://xeno-canto.org/explore/api. |
-| Every clip says "Could not load"; xeno-canto.org itself shows "Access Denied: error code …" | xeno-canto is blocking that network (bot protection or rate limiting). Nothing to fix in the app; wait, avoid rapid retries, and contact xeno-canto if it lasts. Other networks (e.g. a phone on cellular) usually still work. |
+| Every clip says "Could not load"; xeno-canto.org itself shows "Access Denied: error code …" | xeno-canto is blocking that connection. **Most common cause: a VPN** (confirmed Dec 2026: works off VPN). Turn the VPN off, switch servers, or exclude xeno-canto from it. Otherwise wait, avoid rapid retries, and contact xeno-canto if it lasts. Nothing to fix in the app. |
 | Photo tile blank | Bird missing from `photos.json` (new bird) or AAB removed the asset → refresh photos. |
 | Old version showing after a deploy | Hard-refresh; check the `?v=` hash on `assets/app.js` matches the latest commit. |

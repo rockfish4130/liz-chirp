@@ -71,3 +71,27 @@ Your hunch is right: xeno-canto is blocking your network. I checked from your co
 If this keeps happening, the lasting fix would be to host copies of the clips ourselves, so playback doesn't depend on xeno-canto at all. Most recordings are licensed for non-commercial reuse with credit, so that's allowed, but it means storing a few hundred megabytes somewhere other than the repo. I'd only do it if the blocks recur.
 
 Commit: [`54004f2`](https://github.com/rockfish4130/liz-chirp/commit/54004f2)
+
+### 4. The VPN (Dec 11, 12:39–12:40 pm)
+> maybe just because of VPN?
+
+**Claude:**
+
+A VPN would explain it well. VPN addresses are shared by many users, and bot-protection systems often block them outright or after the shared traffic trips a limit. That matches what I saw: xeno-canto refused every page from your connection, not just the clips. To check, turn the VPN off (or switch to a different VPN server) and reload xeno-canto.org. If the "Access Denied" page goes away, that's the cause. Most VPN apps can also leave certain sites or apps outside the VPN, so xeno-canto could bypass it.
+
+The no-auto-skip fix finished pushing and its deploy ran. A failed clip now shows **Try again** and **Skip to another bird** instead of looping.
+
+I've stopped there, as you asked. The build log entry for this exchange doesn't mention the VPN yet, so it still blames your network in general. Want me to add the VPN explanation to that entry and to the troubleshooting doc?
+
+> yes, works fine off of VPN.
+
+**Claude:**
+
+Good, that settles it: the VPN was the cause. xeno-canto blocks that VPN's addresses, and nothing is wrong with the app or your normal connection.
+
+I've added it in three places:
+- **In the app:** after two failed clips in a row, the notice now says that if you're on a VPN, turn it off or switch servers, because xeno-canto often blocks VPN addresses.
+- **Troubleshooting doc:** a VPN is listed as the most common cause of "Access Denied," with the fixes: turn it off, switch servers, or leave xeno-canto outside the VPN.
+- **Build log:** this exchange, so the record ends with the real cause.
+
+If you want to keep the VPN on while using the app, most VPN apps have a setting (often called split tunneling, or excluded sites/apps) that lets xeno-canto.org go around the VPN.
