@@ -1,8 +1,8 @@
 # Session 02: small follow-ups
 
-- **Dates:** 3 Dec 2026, 7:57 pm, to 4 Dec 2026, 11:18 am (US Central). Same chat as session 01, continued after a break.
+- **Dates:** 3 Dec 2026, 7:57 pm, to 11 Dec 2026, 12:36 pm (US Central). Same chat as session 01, continued after a break.
 - **People:** Matt (owner) and Claude (Opus 5.5).
-- **Result:** a clear "no audio" state for birds with no recordings (Puerto Rican Amazon).
+- **Result:** a clear "no audio" state for birds with no recordings (Puerto Rican Amazon); no more auto-skip loop when xeno-canto blocks a network.
 
 > Same format as session 01: Matt's prompts are word for word, and Claude's replies are in full as sent in the chat. Secrets are redacted, and raw tool output is left out.
 
@@ -69,3 +69,5 @@ Your hunch is right: xeno-canto is blocking your network. I checked from your co
 - **If it lasts more than a day,** use the contact link on xeno-canto's site with the error code from the Access Denied page, and explain it's a small personal flashcard app that plays their recordings with credit.
 
 If this keeps happening, the lasting fix would be to host copies of the clips ourselves, so playback doesn't depend on xeno-canto at all. Most recordings are licensed for non-commercial reuse with credit, so that's allowed, but it means storing a few hundred megabytes somewhere other than the repo. I'd only do it if the blocks recur.
+
+Commit: [`54004f2`](https://github.com/rockfish4130/liz-chirp/commit/54004f2)
