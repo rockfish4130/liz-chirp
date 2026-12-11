@@ -21,5 +21,6 @@ Every change to the app adds to this log **in the same commit or PR**. This is g
 
    Bot commits (`liz-chirp-bot`, data refreshes) only need a mention. Apply the same scrubbing to replies as to prompts.
 3. **Session header:** dates, active time, result, and a usage table if the tool you're working in reports it (requests and tokens). Say if a figure is an estimate.
-4. **Scrub before committing.** Remove API keys and tokens, passwords, personal details beyond the owner's public GitHub handle, and anything copied from third-party pages. `npm test` includes a secret scan (`tests/secrets.test.mjs`) that fails on anything that looks like a key or token.
-5. Changes made by a collaborator follow the same format, with their name in place of "Matt".
+4. **Leave out anything the owner asks to keep out of the log** (whole exchanges or topics), without a note saying so.
+5. **Scrub before committing.** Remove API keys and tokens, passwords, personal details beyond the owner's public GitHub handle, and anything copied from third-party pages. `npm test` includes a secret scan (`tests/secrets.test.mjs`) that fails on anything that looks like a key or token.
+6. Changes made by a collaborator follow the same format, with their name in place of "Matt".
