@@ -95,3 +95,5 @@ I've added it in three places:
 - **Build log:** this exchange, so the record ends with the real cause.
 
 If you want to keep the VPN on while using the app, most VPN apps have a setting (often called split tunneling, or excluded sites/apps) that lets xeno-canto.org go around the VPN.
+
+Commit: [`329c2a2`](https://github.com/rockfish4130/liz-chirp/commit/329c2a2)
