@@ -618,6 +618,17 @@
       "ebird": "lesyel",
       "callDesc": "A softer whistled tu or tu-tu, usually one or two notes.",
       "soundsUrl": "https://www.allaboutbirds.org/guide/Lesser_Yellowlegs/sounds"
+    },
+    {
+      "en": "Willet",
+      "sci": "Tringa semipalmata",
+      "family": "Scolopacidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "willet2",
+      "callDesc": "A loud kyah-yah between birds and in flight; sharp kleep and kip-kip-kip alarm notes.",
+      "songDesc": "A ringing pill-will-willet, mostly on the breeding grounds in spring.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Willet/sounds"
     }
   ],
   "confusionGroups": [
@@ -729,7 +740,8 @@
       "species": [
         "Haematopus palliatus",
         "Himantopus mexicanus",
-        "Arenaria interpres"
+        "Arenaria interpres",
+        "Tringa semipalmata"
       ]
     }
   ]
