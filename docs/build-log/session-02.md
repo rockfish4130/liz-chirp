@@ -89,3 +89,45 @@ Each bird has photos from Puerto Rico (Macaulay Library via eBird) and a short d
 I checked it on the live site with only Shorebirds selected and Anywhere set: all 16 species were in play, the photos loaded, and a clip played. On your own phone or computer, the shorebirds will also show up mixed in with the other Puerto Rico birds until you change the settings.
 
 Commit: [`96f0e33`](https://github.com/rockfish4130/liz-chirp/commit/96f0e33)
+
+### 5. Only 16? (Dec 23, 2:25 pm)
+> Only 16 around currently?
+
+**Claude:**
+
+No, 16 isn't everything that could be around. That's where I drew the line. I took the shorebirds on eBird's Culebra list that had been reported since 2019, so here's what got left out.
+
+**On Culebra's list but older than 2019:**
+- Wilson's Snipe (last 2018)
+- Hudsonian Whimbrel (2015)
+- Piping Plover (2014)
+- Red Knot (1997)
+- White-rumped Sandpiper (1912)
+
+**Not on Culebra's list, but they winter elsewhere in Puerto Rico:**
+- Willet
+- Western Sandpiper
+- Snowy Plover (mostly the southwest salt flats)
+- Long-billed Dowitcher
+- Pectoral Sandpiper (mainly in fall)
+
+Several of these could show up on Culebra, which doesn't get many birders.
+
+On any one December visit you'll probably see fewer than 16. Ruddy Turnstone, Spotted Sandpiper, Semipalmated Plover, the yellowlegs, Black-necked Stilt and Killdeer are the most likely. Laguna Flamenco and Laguna Refugio are where most of the island's shorebird sightings come from.
+
+I can add the main-island winterers and the Culebra strays too, which would make about 26 species. Do you want the full set or just some of them?
+
+### 6. Just this week's birds (Dec 23, 2:39 pm)
+> Just who I might see this week there
+
+**Claude:**
+
+The Shorebirds group now has 17 species: the ones eBird has records of on Culebra at this time of year. I went by the island's eBird bar chart for the second half of December and the first half of January.
+
+- **The original 16 all qualify.** Every one has been reported on Culebra in that window.
+- **Added: Willet.** It was logged on Culebra in the last week of December, and its clips and photos are live.
+- **Left out: Piping Plover and Hudsonian Whimbrel.** Each has only one old record for these weeks, so they're unlikely to turn up.
+
+Culebra gets few birders, so the chart is thin, and on a given day you'll see only part of this list. The most consistent at this season are Black-necked Stilt, Spotted Sandpiper, Ruddy Turnstone, the two yellowlegs, Wilson's Plover and American Oystercatcher. Your settings stay the same: tick only Shorebirds and set Region to Anywhere.
+
+Commit: [`8fee5e7`](https://github.com/rockfish4130/liz-chirp/commit/8fee5e7)
