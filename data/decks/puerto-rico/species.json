@@ -454,6 +454,170 @@
       "ebird": "whwpar",
       "callDesc": "Harsh, high-pitched calls.",
       "soundsUrl": "https://ebird.org/species/whwpar"
+    },
+    {
+      "en": "Black-bellied Plover",
+      "sci": "Pluvialis squatarola",
+      "family": "Charadriidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "bkbplo",
+      "callDesc": "Usual call is a far-carrying, mournful three-part whistle, pleeoooee, dropping then rising.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Black-bellied_Plover/sounds"
+    },
+    {
+      "en": "Semipalmated Plover",
+      "sci": "Charadrius semipalmatus",
+      "family": "Charadriidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "semplo",
+      "callDesc": "A rising, whistled chu-weep, the call heard most often; agitated birds give a sputtering trill or a harsh chup.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Semipalmated_Plover/sounds"
+    },
+    {
+      "en": "Wilson's Plover",
+      "sci": "Anarhynchus wilsonia",
+      "family": "Charadriidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "wilplo",
+      "callDesc": "Mostly a clipped peet or a rich, slurred tweet; also rattles when chasing intruders.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Wilsons_Plover/sounds",
+      "altSci": [
+        "Charadrius wilsonia"
+      ]
+    },
+    {
+      "en": "Killdeer",
+      "sci": "Charadrius vociferus",
+      "family": "Charadriidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "killde",
+      "callDesc": "Its namesake kill-deer, high and plaintive, often repeated in flight; alarmed birds give a sharp dee that can run into a nervous trill.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Killdeer/sounds"
+    },
+    {
+      "en": "American Oystercatcher",
+      "sci": "Haematopus palliatus",
+      "family": "Haematopodidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "ameoys",
+      "callDesc": "Loud, sharp, high piping notes (peep, pip, hueep, weeer) that carry a long way across beaches and flats.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/American_Oystercatcher/sounds"
+    },
+    {
+      "en": "Black-necked Stilt",
+      "sci": "Himantopus mexicanus",
+      "family": "Recurvirostridae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "bknsti",
+      "callDesc": "Sharp, high yap or keek notes, sometimes doubled, given in noisy series when alarmed.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Black-necked_Stilt/sounds"
+    },
+    {
+      "en": "Ruddy Turnstone",
+      "sci": "Arenaria interpres",
+      "family": "Scolopacidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "rudtur",
+      "callDesc": "Noisy; the usual call is a staccato chuckle or rattle from feeding flocks and birds in flight, plus sharp metallic alarm notes.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Ruddy_Turnstone/sounds"
+    },
+    {
+      "en": "Sanderling",
+      "sci": "Calidris alba",
+      "family": "Scolopacidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "sander",
+      "callDesc": "Away from the Arctic, flocks keep up a soft, squeaky twitter of wick notes.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Sanderling/sounds"
+    },
+    {
+      "en": "Least Sandpiper",
+      "sci": "Calidris minutilla",
+      "family": "Scolopacidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "leasan",
+      "callDesc": "In winter a high-pitched, rising creep; also thin seeet alarm notes.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Least_Sandpiper/sounds"
+    },
+    {
+      "en": "Semipalmated Sandpiper",
+      "sci": "Calidris pusilla",
+      "family": "Scolopacidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "semsan",
+      "callDesc": "A low chert or chirrup, sometimes doubled; also a scolding, nasal jer-jer-jer.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Semipalmated_Sandpiper/sounds"
+    },
+    {
+      "en": "Stilt Sandpiper",
+      "sci": "Calidris himantopus",
+      "family": "Scolopacidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "stisan",
+      "callDesc": "Usually a low, clipped rrrit; occasionally a buzzy bzzzr in squabbles.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Stilt_Sandpiper/sounds"
+    },
+    {
+      "en": "Short-billed Dowitcher",
+      "sci": "Limnodromus griseus",
+      "family": "Scolopacidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "shbdow",
+      "callDesc": "A soft, mellow tu-tu-tu, a bit like Greater Yellowlegs but gentler.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Short-billed_Dowitcher/sounds"
+    },
+    {
+      "en": "Spotted Sandpiper",
+      "sci": "Actitis macularius",
+      "family": "Scolopacidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "sposan",
+      "callDesc": "Weet notes, often in pairs when alarmed, and a simple pink or metallic spink.",
+      "songDesc": "A quick run of about ten weet notes used as a song.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Spotted_Sandpiper/sounds"
+    },
+    {
+      "en": "Solitary Sandpiper",
+      "sci": "Tringa solitaria",
+      "family": "Scolopacidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "solsan",
+      "callDesc": "A sharp wheet or wheet-wheet-wheet, like Spotted Sandpiper but lower and more even.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Solitary_Sandpiper/sounds"
+    },
+    {
+      "en": "Greater Yellowlegs",
+      "sci": "Tringa melanoleuca",
+      "family": "Scolopacidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "greyel",
+      "callDesc": "A clear, ringing tew-tew-tew, usually three or more notes in a row.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Greater_Yellowlegs/sounds"
+    },
+    {
+      "en": "Lesser Yellowlegs",
+      "sci": "Tringa flavipes",
+      "family": "Scolopacidae",
+      "group": "Shorebirds",
+      "active": true,
+      "ebird": "lesyel",
+      "callDesc": "A softer whistled tu or tu-tu, usually one or two notes.",
+      "soundsUrl": "https://www.allaboutbirds.org/guide/Lesser_Yellowlegs/sounds"
     }
   ],
   "confusionGroups": [
@@ -530,6 +694,42 @@
         "Molothrus bonariensis",
         "Icterus portoricensis",
         "Melanerpes portoricensis"
+      ]
+    },
+    {
+      "name": "Plover whistles",
+      "species": [
+        "Pluvialis squatarola",
+        "Charadrius semipalmatus",
+        "Anarhynchus wilsonia",
+        "Charadrius vociferus"
+      ]
+    },
+    {
+      "name": "Peeps & small sandpipers",
+      "species": [
+        "Calidris alba",
+        "Calidris minutilla",
+        "Calidris pusilla",
+        "Calidris himantopus"
+      ]
+    },
+    {
+      "name": "Tew-tew whistles",
+      "species": [
+        "Tringa melanoleuca",
+        "Tringa flavipes",
+        "Limnodromus griseus",
+        "Tringa solitaria",
+        "Actitis macularius"
+      ]
+    },
+    {
+      "name": "Shorebird yelps & rattles",
+      "species": [
+        "Haematopus palliatus",
+        "Himantopus mexicanus",
+        "Arenaria interpres"
       ]
     }
   ]

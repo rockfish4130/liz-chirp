@@ -50,6 +50,7 @@ Rules:
 - `sci` is the key used in `recordings.json`, `photos.json`, `confusionGroups` and saved user stats. Renaming a `sci` orphans those; if you must, update all of them in one commit.
 - Every species needs `soundsUrl` (tested). Central Texas species all have `callDesc` (tested). Descriptions are short paraphrases of All About Birds, or eBird's species page when AAB has no entry; never invented, never long quotes. If no Cornell source describes the voice, omit the field.
 - Puerto Rico birds with no Cornell voice text yet: Puerto Rican Mango, Orange-fronted Parakeet, Black-faced Grassquit, Yellow-faced Grassquit, Zenaida Dove.
+- The Puerto Rico *Shorebirds* group (16 species) was chosen from eBird's Culebra (PR-CU) bird list: shorebirds reported there since 2019. Its photos are Macaulay Library via eBird like the rest of the deck; its descriptions come from All About Birds. Wilson's Plover is `Anarhynchus wilsonia` (eBird/IOC) with `altSci` `Charadrius wilsonia`.
 - Puerto Rican Amazon has no xeno-canto recordings available (sensitive species; audio withheld), so it only ever appears as a wrong answer. With the default Puerto Rico region, Scaly-breasted Munia, Orange-cheeked Waxbill, Cave Swallow, Red-tailed Hawk and White-winged Parakeet have no PR clips either; Caribbean/Anywhere cover them.
 - AAB slugs drop apostrophes and use underscores: `Harris's Sparrow` → `Harriss_Sparrow`.
 

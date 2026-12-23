@@ -2,7 +2,7 @@
 
 Audio flashcards for bird calls. A clip plays, you pick the species from a short list, and the wrong answers get more confusable as the difficulty goes up.
 
-**Decks:** *Central Texas* (default; wintering sparrows, warblers and friends) and *Puerto Rico* (37 birds incl. the endemics). Switch in Settings → Deck, or link straight to one with `?deck=puerto-rico`. Each deck keeps its own settings.
+**Decks:** *Central Texas* (default; wintering sparrows, warblers and friends) and *Puerto Rico* (53 birds incl. the endemics and a *Shorebirds* group for beaches and lagoons such as Culebra's; tick only *Shorebirds* under Settings → Bird groups to drill them). Switch in Settings → Deck, or link straight to one with `?deck=puerto-rico`. Each deck keeps its own settings.
 
 **Live site:** https://rockfish4130.github.io/liz-chirp/ · **Admin:** https://rockfish4130.github.io/liz-chirp/admin.html
 
