@@ -1,8 +1,8 @@
 # Session 02: small follow-ups
 
-- **Dates:** 3 Dec 2026, 7:57 pm, to 11 Dec 2026, 12:36 pm (US Central). Same chat as session 01, continued after a break.
+- **Dates:** 3 Dec 2026, 7:57 pm, to 23 Dec 2026, 1:39 pm (US Central). Same chat as session 01, continued after a break.
 - **People:** Matt (owner) and Claude (Opus 5.5).
-- **Result:** a clear "no audio" state for birds with no recordings (Puerto Rican Amazon); no more auto-skip loop when xeno-canto blocks a network.
+- **Result:** a clear "no audio" state for birds with no recordings (Puerto Rican Amazon); no more auto-skip loop when xeno-canto blocks a network; a Shorebirds group in the Puerto Rico deck.
 
 > Same format as session 01: Matt's prompts are word for word, and Claude's replies are in full as sent in the chat. Secrets are redacted, and raw tool output is left out.
 
@@ -71,3 +71,21 @@ Your hunch is right: xeno-canto is blocking your network. I checked from your co
 If this keeps happening, the lasting fix would be to host copies of the clips ourselves, so playback doesn't depend on xeno-canto at all. Most recordings are licensed for non-commercial reuse with credit, so that's allowed, but it means storing a few hundred megabytes somewhere other than the repo. I'd only do it if the blocks recur.
 
 Commit: [`54004f2`](https://github.com/rockfish4130/liz-chirp/commit/54004f2)
+
+### 4. Shorebirds for Culebra (Dec 23, 1:39 pm)
+> to, I need you to give me an option in the Puerto Rico deck for shorebirds, because now I'm going to Culebra.
+
+**Claude:**
+
+There's now a **Shorebirds** group in the Puerto Rico deck with 16 species. I picked them from eBird's Culebra bird list, using shorebirds reported on the island since 2019:
+
+- **Plovers and others:** Black-bellied, Semipalmated and Wilson's Plover, Killdeer, American Oystercatcher, Black-necked Stilt and Ruddy Turnstone.
+- **Sandpipers:** Sanderling, Least, Semipalmated, Stilt, Spotted and Solitary Sandpiper, Short-billed Dowitcher, and Greater and Lesser Yellowlegs.
+
+**To drill just these:** open Settings, untick everything under Bird groups except Shorebirds, and set Region to **Anywhere**. That last step matters. xeno-canto has only a handful of shorebird recordings from Puerto Rico itself, so with the deck's default Puerto Rico region you'd only get two or three of them. These birds are migrants and sound the same throughout the Americas, so Anywhere gives you all 16 (363 clips right now).
+
+Each bird has photos from Puerto Rico (Macaulay Library via eBird) and a short description of its calls from All About Birds. For Hard mode I added four sound-alike groups (plover whistles, peeps and small sandpipers, tew-tew whistles like the yellowlegs, and the louder yelpers and rattlers) so the wrong answers really are hard to tell apart.
+
+I checked it on the live site with only Shorebirds selected and Anywhere set: all 16 species were in play, the photos loaded, and a clip played. On your own phone or computer, the shorebirds will also show up mixed in with the other Puerto Rico birds until you change the settings.
+
+Commit: [`96f0e33`](https://github.com/rockfish4130/liz-chirp/commit/96f0e33)
